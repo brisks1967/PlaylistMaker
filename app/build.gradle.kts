@@ -66,4 +66,8 @@ dependencies {
     implementation(libs.koin.core)
 
 
+    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.androidx.viewpager2)
+    implementation(libs.material.v161)
+
 }

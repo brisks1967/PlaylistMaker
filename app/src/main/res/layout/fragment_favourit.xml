@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/emptyFavouriteLibView"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/backgroundSearch"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:visibility="visible">
+    <!--  заглушка ПУСТО -->
+    <ImageView
+        android:id="@+id/imgEmptyFavouritePicView"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_marginTop="106dp"
+        android:layout_marginBottom="16dp"
+        android:src="@drawable/nothing" />
+
+    <TextView
+        android:id="@+id/textEmptyFavouriteTextLibView"
+        style="@style/styleNoFindFragment"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="24dp"
+        android:layout_marginRight="24dp"
+
+        android:text="@string/textFragment" />
+</LinearLayout>
+

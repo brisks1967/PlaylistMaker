@@ -15,6 +15,7 @@
 	<color name="iconSetting">#ffffff</color>
 	<color name="iconSearchBar">#1A1B22</color>
 	<color name="iconSearchTop">#FFFFFF</color>
+	<color name="iconlibTop">#FFFFFF</color>
 	<color name="textOutlineSearch">#ffffff</color>
 
 	<color name="textInSearchBar">#1A1B22</color>
@@ -38,5 +39,7 @@
 	<color name="colorTextLeftAP">#AEAFB4</color>
 	<color name="colorTimeAP">#FFFFFF</color>
 
+	<color name="noFind_color_textFragment">#FFFFFF</color>
 
+	<color name="tab_color_text">#FFFFFF</color>
 </resources>

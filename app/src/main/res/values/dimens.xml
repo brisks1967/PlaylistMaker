@@ -54,4 +54,9 @@
     <dimen name="paddingTopRightText">9dp</dimen>
     <dimen name="paddingBottomRightText">8dp</dimen>
 
+    <dimen name="textSizeNoFindFragment">19sp</dimen>
+
+    <dimen name="textSizeTab">14sp</dimen>
+    <dimen name="fontWeightTab">500</dimen>
+
 </resources>

@@ -10,6 +10,7 @@
     <string name="support">Написать в поддержку</string>
     <string name="accept">Пользовательское соглашение</string>
     <string name="searchText">Поиск</string>
+    <string name="libText">Медиатека</string>
     <string name="sendLink">Ссылка на курс по Андроид-разработке в Практикуме Яндекс: https://practicum.yandex/android-course</string>
     <string name="sendAcross">Поделиться через</string>
     <string name="writeSupport">Сообщение разработчикам и разработчицам приложения Playlist Maker</string>
@@ -45,5 +46,8 @@
     <string name="textCountryAP">Страна</string>
 
     <string name="timerZeroAP">00:00</string>
+
+    <string name="textFragment">Ваша медиатека пуста</string>
+    <string name="textFragmentPlay">Вы не создали\nни одного плейлиста</string>
 
 </resources>

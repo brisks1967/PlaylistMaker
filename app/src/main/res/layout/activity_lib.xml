@@ -1,26 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
 
     android:id="@+id/mainLib"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".presentation.activity.LibActivity"
-    android:background="@color/backgroundLib">
+    android:background="@color/backgroundLib"
+    tools:context=".presentation.activity.LibActivity">
 
 
     <LinearLayout
         android:id="@+id/buttonLib"
         style="@style/linearLayoutSettings"
 
-        android:orientation="vertical"
-        >
+        android:layout_marginLeft="4dp"
+        android:layout_marginRight="4dp"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/containerSearchBack2"
+            style="@style/linearLayoutLib2"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/icon_dir2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:gravity="start"
+                android:src="@drawable/dir3"
+                app:tint="@color/iconSearchTop" />
+
+            <TextView
+                android:id="@+id/actLibTextTOP"
+                style="@style/textLibTop"
+                android:fontFamily="@font/ys_text_medium"
+                android:fontWeight="@dimen/fontWeight"
+                android:text="@string/libText"
+                android:textAllCaps="false"
+                android:textColor="@color/iconlibTop"
+                android:textSize="@dimen/fontSet2" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/tabLayoutLib"
+                app:tabTextAppearance="@style/TextAppearance.TabFragment"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                app:tabMode="fixed"
+                app:tabGravity="center"
+                app:tabIndicatorFullWidth="false"
+                app:tabTextColor="@color/tab_color_text"
+                app:tabIndicatorColor="@color/tab_color_text"
 
 
+                />
 
+            <androidx.viewpager2.widget.ViewPager2
+                android:id="@+id/viewPagerLib"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
 
-
+        </LinearLayout>
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
