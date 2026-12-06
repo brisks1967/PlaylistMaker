@@ -10,6 +10,16 @@ import com.practicum.playlistmaker.ui.ViewModel.PlaylistViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class PlaylistFragment : Fragment() {
+
+    companion object {
+       fun newInstance() = PlaylistFragment().apply {
+            arguments = Bundle().apply {
+
+            }
+        }
+    }
+
+
     private var _binding: FragmentPlaylistBinding? = null
     private val binding get() = _binding!!
 

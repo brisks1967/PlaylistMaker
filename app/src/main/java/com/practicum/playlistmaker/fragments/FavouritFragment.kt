@@ -12,6 +12,14 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class FavouritFragment : Fragment() {
 
+    companion object {
+        fun newInstance() = FavouritFragment().apply {
+            arguments = Bundle().apply {
+
+            }
+        }
+    }
+
     private var _binding: FragmentFavouritBinding? = null
     private val binding get() = _binding!!
 

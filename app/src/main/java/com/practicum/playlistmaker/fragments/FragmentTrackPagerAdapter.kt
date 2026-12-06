@@ -14,8 +14,8 @@ class FragmentTrackPagerAdapter(
 
     override fun createFragment(position: Int): Fragment {
         return when (position) {
-            0 -> FavouritFragment()
-            1 -> PlaylistFragment()
+            0 -> FavouritFragment.newInstance()
+            1 -> PlaylistFragment.newInstance()
             else -> throw IllegalArgumentException("Invalid position: $position")
         }
     }
