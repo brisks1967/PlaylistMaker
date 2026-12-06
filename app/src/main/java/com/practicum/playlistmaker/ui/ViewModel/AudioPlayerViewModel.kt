@@ -35,6 +35,8 @@ class AudioPlayerViewModel(
         statePlayer0.value = statePlayer0.value?.copy(track = track)
         trackData0.value = track
         val url = track.previewUrl
+
+
         if (url.isNullOrBlank()) return
 
         mediaPlayer.setPlayerCallback(object : PlayerCallback {

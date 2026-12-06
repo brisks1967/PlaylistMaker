@@ -61,6 +61,7 @@ class TrackRepositoryImpl (
 
     override fun getTrackListByIds(ids: List<Long>): List<Track> {
         // Берем каждый ID, пытаемся получить трек и оставляем только те, что нашлись
-        return ids.mapNotNull { id -> getTrackById(id)}
+        return ids
+            .mapNotNull { id -> getTrackById(id)}
     }
 }

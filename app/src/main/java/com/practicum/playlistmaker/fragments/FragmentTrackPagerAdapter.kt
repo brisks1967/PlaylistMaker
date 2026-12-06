@@ -16,7 +16,6 @@ class FragmentTrackPagerAdapter(
         return when (position) {
             0 -> FavouritFragment()
             1 -> PlaylistFragment()
-            // Явно указываем тип или убираем else, если позиций только 2
             else -> throw IllegalArgumentException("Invalid position: $position")
         }
     }

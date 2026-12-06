@@ -15,17 +15,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 
-class SearchViewModel (
+class SearchViewModel(
     private val searchInteractor: InterfaceSearchTracksInteractor,
     private val playTrackInteractor: InterfacePlayTrackInteractor
-) : ViewModel(){
+) : ViewModel() {
     private var historyLoaded = false
     var lastFailedQuery: String? = null // здесь запоминаем последний запрос для кнопки Обновить
     private var cachedHistory: List<Track> = emptyList()
 
     val currentQuery = MutableLiveData<String>("")
 
-    private val uiState1 = MutableLiveData<SearchUiState>(SearchUiState(mode = SearchMode.HISTORY) ) // общее состояние UI Search-активити
+    private val uiState1 =
+        MutableLiveData<SearchUiState>(SearchUiState(mode = SearchMode.HISTORY)) // общее состояние UI Search-активити
     val uiState: LiveData<SearchUiState> = uiState1
 
     fun search(query: String) {
@@ -36,33 +37,34 @@ class SearchViewModel (
             error = null,
             tracks = emptyList(),
             history = emptyList()
-        )?: SearchUiState(mode = SearchMode.SEARCH, isLoading = true)
-                viewModelScope.launch {
-                    try {
-                        val results = withContext(Dispatchers.IO) {
-                            searchInteractor.makeQuery(query)
-                        }
-                        uiState1.value = uiState1.value?.copy(
-                            isLoading = false,
-                            tracks = results,
-                            error = null
-                        ) ?: SearchUiState(
-                            isLoading = false,
-                            tracks = results,
-                            mode = SearchMode.SEARCH
-                        )
-                    } catch (e: Exception) {
-                        uiState1.value = uiState1.value?.copy(
-                            isLoading = false,
-                            tracks = emptyList(),
-                            error = e.message ?: "Ошибка поиска"
-                        ) ?: SearchUiState(isLoading = false, error = e.message, mode = SearchMode.SEARCH)
-                        lastFailedQuery = query
-                    }
+        ) ?: SearchUiState(mode = SearchMode.SEARCH, isLoading = true)
+        viewModelScope.launch {
+            try {
+                val results = withContext(Dispatchers.IO) {
+                    searchInteractor.makeQuery(query)
+                }
+                uiState1.value = uiState1.value?.copy(
+                    isLoading = false,
+                    tracks = results,
+                    error = null
+                ) ?: SearchUiState(
+                    isLoading = false,
+                    tracks = results,
+                    mode = SearchMode.SEARCH
+                )
+            } catch (e: Exception) {
+                uiState1.value = uiState1.value?.copy(
+                    isLoading = false,
+                    tracks = emptyList(),
+                    error = e.message ?: "Ошибка поиска"
+                ) ?: SearchUiState(isLoading = false, error = e.message, mode = SearchMode.SEARCH)
+                lastFailedQuery = query
+            }
         }
+
     }
 
-    fun loadHistory (){
+    fun loadHistory() {
         if (historyLoaded) {
             updateUiStateWithHistory(cachedHistory)
             return
@@ -94,16 +96,18 @@ class SearchViewModel (
         ) ?: SearchUiState(mode = SearchMode.HISTORY)
         loadHistory()
     }
+
     fun clearHistory() {
         searchInteractor.clearHistory()
         historyLoaded = false // Сбрасываем флаг, чтобы загрузить актуальные данные
         loadHistory()         // Отправит пустой список в observeHistory
     }
 
-    fun refreshHistory(){
+    fun refreshHistory() {
         historyLoaded = false
         loadHistory()
     }
+
     fun onTrackClicked(track: Track) {
         viewModelScope.launch(Dispatchers.IO) {
             playTrackInteractor.workTrack(track)

@@ -117,8 +117,7 @@
 
 
     <style name="linearLayoutLib2">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
+
         <item name="layout_constraintTop_toTopOf">parent</item>
         <item name="layout_constraintStart_toStartOf">parent</item>
         <item name="layout_constraintEnd_toEndOf">parent</item>
@@ -163,7 +162,6 @@
 
 
 
-
     <style name="nameTrackStyle"  >
         <item name="android:textColor">@color/nameTrack_color</item>
         <item name="android:textSize">@dimen/textSizeNameTrack</item>
@@ -192,6 +190,13 @@
         <item name="android:textSize">@dimen/textSizeNoFindFragment</item>
         <item name="android:fontFamily">@font/ys_display_medium</item>
         <item name="android:fontWeight">400</item>
+        <item name="android:textAlignment">center</item>
+    </style>
+    <style name="styleNoFindFragment2"  >
+        <item name="android:textColor">@color/noFind_color_textFragment</item>
+        <item name="android:textSize">@dimen/textSizeNoFindFragment</item>
+        <item name="android:fontFamily">@font/ys_display_medium</item>
+        <item name="android:fontWeight">500</item>
         <item name="android:textAlignment">center</item>
     </style>
 
@@ -249,11 +254,17 @@
 
 
 
-    <style name="TextAppearance.TabFragment" parent="TextAppearance.MaterialComponents.Tab">
+    <style name="TextAppearance.TabFragment" parent="TextAppearance.AppCompat.Body1">
         <item name="android:textSize">@dimen/textSizeTab</item>
         <item name="android:fontFamily">@font/ys_display_medium</item>
-        <item name="android:fontWeight">400</item>
+        <item name="android:fontWeight">500</item>
         <item name="android:textAllCaps">false</item>
+        <item name="android:maxLines">1</item>
+
+    </style>
+
+    <style name="Widget.TabLayoutCustom" parent="Widget.MaterialComponents.TabLayout">
+
     </style>
 
 

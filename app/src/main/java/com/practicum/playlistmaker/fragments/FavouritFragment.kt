@@ -6,12 +6,16 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.practicum.playlistmaker.databinding.FragmentFavouritBinding
+import com.practicum.playlistmaker.ui.ViewModel.FavouritViewModel
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 
 class FavouritFragment : Fragment() {
 
     private var _binding: FragmentFavouritBinding? = null
     private val binding get() = _binding!!
+
+    private val viewModel: FavouritViewModel by viewModel()
 
     override fun onCreateView(
         inflater: LayoutInflater,

@@ -1,21 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/emptyPlayListLibView"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:background="@color/backgroundSearch"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:visibility="visible">
+    android:gravity="center_horizontal"
+    android:visibility="visible"
+    >
 
     <!--  заглушка НИЧЕГО НЕ создано -->
     <ImageView
         android:id="@+id/newPlayListButton"
         android:layout_width="133dp"
         android:layout_height="36dp"
-        android:layout_gravity="center_horizontal"
         android:layout_marginTop="24dp"
+        android:layout_marginBottom="46dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
 
         android:clickable="true"
         android:focusable="true"
@@ -28,17 +32,27 @@
         android:layout_height="120dp"
         android:layout_marginTop="46dp"
         android:layout_marginBottom="16dp"
-        android:src="@drawable/nothing" />
+        android:src="@drawable/nothing"
+
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/newPlayListButton"
+        />
 
     <TextView
         android:id="@+id/textEmptyPlayListTextLibView"
-        style="@style/styleNoFindFragment"
+        style="@style/styleNoFindFragment2"
         android:layout_width="match_parent"
-        android:layout_height="46dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
         android:layout_marginLeft="24dp"
         android:layout_marginRight="24dp"
         android:maxLines="2"
-        android:text="@string/textFragmentPlay" />
-</LinearLayout>
+        android:text="@string/textFragmentPlay"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/imgEmptyPlayListPicView"
+        />
+</androidx.constraintlayout.widget.ConstraintLayout>
 
 
