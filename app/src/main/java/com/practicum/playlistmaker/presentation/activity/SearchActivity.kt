@@ -12,7 +12,6 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.practicum.playlistmaker.databinding.ActivitySearchBinding
@@ -21,21 +20,19 @@ import com.practicum.playlistmaker.presentation.ui_const.AppConst
 import com.practicum.playlistmaker.presentation.adapter_veiwholder.TrackAdapter
 import com.practicum.playlistmaker.ui.ViewModel.SearchViewModel
 import com.practicum.playlistmaker.ui.ViewModel.SearchMode
-import org.koin.android.ext.koin.androidContext
-import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.component.KoinComponent
-import org.koin.core.context.startKoin
-import org.koin.core.Koin
+
 
 
 class SearchActivity : AppCompatActivity(), KoinComponent  {
     private lateinit var binding: ActivitySearchBinding
     var processingClick = false
     var saveText : String = ""
+
     private val trackadapter = TrackAdapter { clickedTrack -> handleItemClick(clickedTrack) }
 
     private lateinit var searchDebouncer: SearchDebouncer
-    private val viewModel: SearchViewModel by lazy { getKoin().get() }
+private val viewModel: SearchViewModel by lazy { getKoin().get() }
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -139,7 +136,7 @@ class SearchActivity : AppCompatActivity(), KoinComponent  {
 
         // Обработка кнопки «Назад»
         binding.containerSearchBack.setOnClickListener {
-              finish()
+            finish()
         }
 
 
@@ -182,11 +179,12 @@ class SearchActivity : AppCompatActivity(), KoinComponent  {
     override fun onResume() {
         super.onResume()
 
-         if (saveText.isNotEmpty()) {
-             viewModel.search(saveText)
-        } else {
-             viewModel.refreshHistory()
-        }
+            if (saveText.isNotEmpty()) {
+                viewModel.search(saveText)
+            } else {
+                viewModel.refreshHistory()
+            }
+
     }
 
     private fun clearButtonVisibility(s: CharSequence?): Int {

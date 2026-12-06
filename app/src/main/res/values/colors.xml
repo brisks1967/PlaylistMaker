@@ -40,4 +40,11 @@
 	<color name="colorTimeAP">#1A1B22</color>
 
 	<color name="colorProgressBar">#3772E7</color>
+
+	<color name="iconlibTop">#1A1B22</color>
+
+	<color name="noFind_color_textFragment">#000000</color>
+
+	<color name="tab_color_text">#1A1B22</color>
+
 </resources>

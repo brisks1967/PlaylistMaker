@@ -15,7 +15,7 @@ data class Track(
     val country: String?, // Название Страны
     val primaryGenreName: String?, // Название Жанра
     val releaseDate: String?, //год релиза
-    val previewUrl: String, // Часть трека для ознакомления
+    val previewUrl: String?, // Часть трека для ознакомления
 
     val mark: Int  = 0  // метка 1 - из истории, 0 - не из истории
 ): Parcelable
