@@ -26,12 +26,21 @@ class AudioPlayerViewModel(
     ))
     val statePlayer: LiveData<PlayerUiState> get() = statePlayer0
 
+
     private val trackData0 = MutableLiveData<Track>()
     val trackData: LiveData<Track> = trackData0
 
     private var progressJob: Job? = null
 
     fun setTrack(track: Track) {
+
+        // Если трек уже установлен и совпадает, ничего не делаем
+        val currentState = statePlayer0.value ?: return
+        if (currentState.track?.trackId == track.trackId) {
+            // Трек тот же самый. Не сбрасываем позицию, не готовим заново.
+            return
+        }
+
         statePlayer0.value = statePlayer0.value?.copy(track = track)
         trackData0.value = track
         val url = track.previewUrl
@@ -108,5 +117,6 @@ class AudioPlayerViewModel(
                mediaPlayer.release()
                 super.onCleared()
             }
+
 }
 

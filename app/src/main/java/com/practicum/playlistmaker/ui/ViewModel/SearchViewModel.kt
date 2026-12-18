@@ -114,10 +114,10 @@ class SearchViewModel(
     }
 
     fun onTrackClicked(track: Track) {
-        Log.d("Fragment", "onTrackClicked вызван с треком: ${track.trackName}")
+
         //трек на который кликнули и который мы будем проигрывать  - присвоение данных
         _selectedTrack.value = track
-        Log.d("Fragment", "selectedTrack обновлён: ${_selectedTrack.value?.trackName}")
+
         viewModelScope.launch(Dispatchers.IO) {
             playTrackInteractor.workTrack(track)
             withContext(Dispatchers.Main) {

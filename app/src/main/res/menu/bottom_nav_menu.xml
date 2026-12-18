@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:id="@+id/searchFragment"
+        android:id="@+id/nav_searchFragment"
         android:icon="@drawable/ic_search"
         android:title="Поиск" />
 
     <item
-        android:id="@+id/libFragment"
+        android:id="@+id/nav_libFragment"
         android:icon="@drawable/ic_lib"
         android:title="Медиатека" />
 
     <item
-        android:id="@+id/settingsFragment"
+        android:id="@+id/nav_settingsFragment"
         android:icon="@drawable/ic_settings"
         android:title="Настройки" />
 </menu>

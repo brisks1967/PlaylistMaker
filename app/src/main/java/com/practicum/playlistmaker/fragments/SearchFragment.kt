@@ -123,7 +123,7 @@ class SearchFragment : Fragment(), KoinComponent {
                     }
                 }
                 else -> {
-                    Log.w("SearchActivity", "Unknown search mode: ${state.mode}")
+                    Log.w("SearchFragment", "Unknown search mode: ${state.mode}")
                 }
             }
         }
@@ -142,8 +142,6 @@ class SearchFragment : Fragment(), KoinComponent {
 
         binding.resetInternet.visibility = View.GONE
         retryButton()
-
-
 
 
         val simpleTextWatcher = object : TextWatcher {
@@ -223,6 +221,7 @@ class SearchFragment : Fragment(), KoinComponent {
     }
 
     private fun handleItemClick(track: Track) {
+
         if (processingClick) {
             // Клик проигнорирован: предыдущий еще обрабатывается
             return
@@ -230,10 +229,6 @@ class SearchFragment : Fragment(), KoinComponent {
         processingClick = true
 
 //  Сообщаем ViewModel о клике (чтобы сохранить трек в историю и передать в плеер)
-
-        viewModel.onTrackClicked(track)
-
-        //   заменяем фрагмент в контейнере MainActivity
 
         viewModel.onTrackClicked(track)
         findNavController().navigate(R.id.action_search_to_audio)
@@ -251,7 +246,7 @@ class SearchFragment : Fragment(), KoinComponent {
 
     override fun onDestroy() {
         super.onDestroy()
-        searchDebouncer.cancel()
+
     }
 
     inner class SearchDebouncer() {

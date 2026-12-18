@@ -12,18 +12,18 @@ import org.koin.dsl.module
 
 val viewModelModule = module {
     // Регистрация SearchViewModel
-    viewModel { SearchViewModel(get(), get()) }
+    single { SearchViewModel(get(), get()) }
 
     //Регистрация реализации MediaPlayerImpl
     single<InterfacePlayer> { MediaPlayerImpl() }
 
     // Регистрация AudioPlayerViewModel
-    viewModel { AudioPlayerViewModel(get()) }
+    single { AudioPlayerViewModel(get()) }
 
     // Регистрация SettingsViewModel
-    viewModel { SettingsViewModel(get()) }
+    single { SettingsViewModel(get()) }
 
    // Регистрация Фрагментов
-    viewModel { FavouritViewModel() }
-    viewModel { PlaylistViewModel() }
+    single { FavouritViewModel() }
+    single { PlaylistViewModel() }
 }

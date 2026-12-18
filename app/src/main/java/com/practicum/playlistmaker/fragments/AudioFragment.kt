@@ -35,7 +35,6 @@ class AudioFragment : Fragment(), KoinComponent {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        Log.d("Fragment", "onCreateView — создаём View")
         _binding = FragmentAudioBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -43,22 +42,25 @@ class AudioFragment : Fragment(), KoinComponent {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        Log.d("Fragment", "onViewCreated — View созданы, начинаем настройку")
+
         setupClickListeners()
-        // binding.buttonPlayAP.setOnClickListener {
-       //     Log.d("AudioPlayer", "Клик по Play! Текущее состояние: ${viewModel.statePlayer.value}")
-       //     viewModel.playbackControl()
-       // }
 
         // получаем поля трек на который кликнули для его воспроизведение (заменили intent, который связывал с Активтити
+  //      val currentTrack = searchViewModel.selectedTrack.value
+  //      if (currentTrack != null) {
+  //                viewModel.setTrack(currentTrack)
+   //         makeUI(currentTrack)
+   //     } else {
+    //        Log.w("Fragment", "Трека нет в value, ждем подписки...")
+   //     }
+
         searchViewModel.selectedTrack.observe(viewLifecycleOwner) { track ->
-            Log.d("Fragment", "Получен трек: ${track?.trackName}")
 
             if (track != null) {
-                viewModel.setTrack(track)  // Передаем трек в логику плеера
+               viewModel.setTrack(track)  // Передаем трек в логику плеера
                 makeUI(track)              // Обновляем UI плеера
             } else {
-                Log.w("AudioPlayer", "Трек не установлен")
+                Log.w("Fragment", "Трек не установлен")
             }
         }
 
@@ -72,7 +74,7 @@ class AudioFragment : Fragment(), KoinComponent {
         }
 
         viewModel.statePlayer.observe(viewLifecycleOwner) { state ->
-            Log.d("Fragment", "Состояние плеера изменилось: $state")
+
             //Обработка ОШИБКИ
             if (state.playerState == PlayerState.STATE_ERROR) {
                 Toast.makeText(requireContext(), "Ошибка воспроизведения", Toast.LENGTH_SHORT).show()
@@ -158,7 +160,8 @@ class AudioFragment : Fragment(), KoinComponent {
 
         //Обложка -   замена URL - картинки 100х100 на 512х512
         val coverUrl = track.artworkUrl100?.replaceAfterLast('/', "512x512bb.jpg")
-        loadCoverImageGlideAP(binding.imageTrackAP, coverUrl)
+
+         loadCoverImageGlideAP(binding.imageTrackAP, coverUrl)
     }
 
     // Логика расчета радиуса для AP вынесена сюда

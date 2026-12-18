@@ -3,10 +3,15 @@ package com.practicum.playlistmaker.presentation.activity
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
 import com.practicum.playlistmaker.R
 import androidx.navigation.ui.setupWithNavController
+import androidx.savedstate.SavedState
 import com.practicum.playlistmaker.databinding.ActivityMainBinding
+import android.util.Log
+import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class MainActivity : AppCompatActivity() {
 
@@ -24,7 +29,13 @@ class MainActivity : AppCompatActivity() {
         val navController = navHostFragment.navController
 
 
-        binding.bottomNavigationView.setupWithNavController(navController)
+       binding.bottomNavigationView.setupWithNavController(navController)
 
+
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        _binding = null
     }
 }
