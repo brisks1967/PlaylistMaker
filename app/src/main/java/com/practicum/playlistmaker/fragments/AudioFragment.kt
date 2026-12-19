@@ -14,7 +14,9 @@ import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.practicum.playlistmaker.R
+import com.practicum.playlistmaker.data.network.MediaPlayerImpl
 import com.practicum.playlistmaker.databinding.FragmentAudioBinding
+import com.practicum.playlistmaker.domain.api.InterfacePlayer
 import com.practicum.playlistmaker.domain.models.Track
 import com.practicum.playlistmaker.ui.ViewModel.AudioPlayerViewModel
 import com.practicum.playlistmaker.ui.ViewModel.PlayerState
@@ -22,6 +24,7 @@ import org.koin.core.component.KoinComponent
 import java.util.Locale
 import kotlin.getValue
 import com.practicum.playlistmaker.ui.ViewModel.SearchViewModel
+import kotlinx.coroutines.Job
 
 class AudioFragment : Fragment(), KoinComponent {
     private var _binding: FragmentAudioBinding? = null
@@ -45,27 +48,15 @@ class AudioFragment : Fragment(), KoinComponent {
 
         setupClickListeners()
 
-        // получаем поля трек на который кликнули для его воспроизведение (заменили intent, который связывал с Активтити
-  //      val currentTrack = searchViewModel.selectedTrack.value
-  //      if (currentTrack != null) {
-  //                viewModel.setTrack(currentTrack)
-   //         makeUI(currentTrack)
-   //     } else {
-    //        Log.w("Fragment", "Трека нет в value, ждем подписки...")
-   //     }
-
         searchViewModel.selectedTrack.observe(viewLifecycleOwner) { track ->
 
             if (track != null) {
-               viewModel.setTrack(track)  // Передаем трек в логику плеера
+                viewModel.setTrack(track)  // Передаем трек в логику плеера
                 makeUI(track)              // Обновляем UI плеера
             } else {
                 Log.w("Fragment", "Трек не установлен")
             }
         }
-
-
-     //   viewModel.setTrack(track)
 
         viewModel.trackData.observe(viewLifecycleOwner) { trackModel ->
             if (trackModel != null) {
@@ -75,9 +66,11 @@ class AudioFragment : Fragment(), KoinComponent {
 
         viewModel.statePlayer.observe(viewLifecycleOwner) { state ->
 
+
             //Обработка ОШИБКИ
             if (state.playerState == PlayerState.STATE_ERROR) {
-                Toast.makeText(requireContext(), "Ошибка воспроизведения", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Ошибка воспроизведения", Toast.LENGTH_SHORT)
+                    .show()
                 binding.buttonPlayAP.isEnabled = false // Блокируем кнопку
                 binding.buttonPlayAP.setImageResource(R.drawable.button_play_song)
                 return@observe // Прерываем
@@ -85,9 +78,11 @@ class AudioFragment : Fragment(), KoinComponent {
 
             //Обновляем кнопку Play/Pause
             val isPlaying = state.playerState == PlayerState.STATE_PLAYING
-            binding.buttonPlayAP.setImageResource(
-                if (isPlaying) R.drawable.button_pause else R.drawable.button_play_song
-            )
+            if (isPlaying) {
+                binding.buttonPlayAP.setImageResource(R.drawable.button_pause)
+            } else {
+                binding.buttonPlayAP.setImageResource(R.drawable.button_play_song)
+            }
 
             // Блокируем кнопку, если плеер не готов (DEFAULT)
             binding.buttonPlayAP.isEnabled = state.playerState != PlayerState.STATE_DEFAULT
@@ -101,6 +96,7 @@ class AudioFragment : Fragment(), KoinComponent {
                 Log.e("Fragment", "Ошибка форматирования времени", e)
                 binding.timeAP.text = "00:00"
             }
+
         }
 
     }
@@ -161,7 +157,7 @@ class AudioFragment : Fragment(), KoinComponent {
         //Обложка -   замена URL - картинки 100х100 на 512х512
         val coverUrl = track.artworkUrl100?.replaceAfterLast('/', "512x512bb.jpg")
 
-         loadCoverImageGlideAP(binding.imageTrackAP, coverUrl)
+        loadCoverImageGlideAP(binding.imageTrackAP, coverUrl)
     }
 
     // Логика расчета радиуса для AP вынесена сюда
@@ -201,7 +197,12 @@ class AudioFragment : Fragment(), KoinComponent {
 
     override fun onResume() {
         super.onResume()
+
+        Log.d("AudioFragment", "onResume called — attempting to resume playback")
+
+
         val state = viewModel.statePlayer.value ?: return
+        Log.d("AudioFragment", "Current state after resume: ${state.playerState}")
         binding.buttonPlayAP.isEnabled = state.playerState != PlayerState.STATE_DEFAULT
         binding.buttonPlayAP.setImageResource(
             if (state.playerState == PlayerState.STATE_PLAYING)

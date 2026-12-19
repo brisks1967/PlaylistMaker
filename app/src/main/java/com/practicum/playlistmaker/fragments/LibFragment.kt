@@ -13,7 +13,7 @@ class LibFragment : Fragment(), KoinComponent {
     private var _binding: FragmentLibBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var tabMediator: TabLayoutMediator
+    private var tabMediator: TabLayoutMediator? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -36,11 +36,12 @@ class LibFragment : Fragment(), KoinComponent {
                     1 -> tab.text = "Плейлисты"
                 }
             }
-        tabMediator.attach()
+        tabMediator?.attach()
 
     }
 
     override fun onDestroyView() {
+        tabMediator?.detach()
         super.onDestroyView()
         _binding = null
 
@@ -48,7 +49,7 @@ class LibFragment : Fragment(), KoinComponent {
 
     override fun onDestroy() {
         super.onDestroy()
-        tabMediator.detach()
+
     }
 
 }

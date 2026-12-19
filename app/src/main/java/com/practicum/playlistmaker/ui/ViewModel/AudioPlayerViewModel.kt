@@ -1,9 +1,10 @@
 package com.practicum.playlistmaker.ui.ViewModel
 
+
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.practicum.playlistmaker.data.network.MediaPlayerImpl
 import com.practicum.playlistmaker.domain.api.InterfacePlayer
@@ -14,52 +15,58 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
 
-class AudioPlayerViewModel(
-    private val mediaPlayer : InterfacePlayer
-): ViewModel() {
+class AudioPlayerViewModel() : ViewModel() {
     // организация подписки
-    private val statePlayer0 = MutableLiveData<PlayerUiState>(
+    private val _state = MutableLiveData<PlayerUiState>(
         PlayerUiState(
-        playerState = PlayerState.STATE_DEFAULT,
-        currentPositionMs = 0L,
-        track = null
-    ))
-    val statePlayer: LiveData<PlayerUiState> get() = statePlayer0
+            playerState = PlayerState.STATE_DEFAULT,
+            currentPositionMs = 0L,
+            track = null
+        )
+    )
+    val statePlayer: LiveData<PlayerUiState> get() = _state
 
 
-    private val trackData0 = MutableLiveData<Track>()
-    val trackData: LiveData<Track> = trackData0
+    private val _trackData = MutableLiveData<Track>()
+    val trackData: LiveData<Track> = _trackData
 
     private var progressJob: Job? = null
+    private var mediaPlayer: InterfacePlayer? = null
 
     fun setTrack(track: Track) {
-
+        Log.d("AudioPlayerVM", "setTrack called for track: ${track.trackName}")
         // Если трек уже установлен и совпадает, ничего не делаем
-        val currentState = statePlayer0.value ?: return
+        val currentState = _state.value ?: return
         if (currentState.track?.trackId == track.trackId) {
             // Трек тот же самый. Не сбрасываем позицию, не готовим заново.
             return
         }
 
-        statePlayer0.value = statePlayer0.value?.copy(track = track)
-        trackData0.value = track
+        _state.value = _state.value?.copy(track = track)
+        _trackData.value = track
         val url = track.previewUrl
 
 
         if (url.isNullOrBlank()) return
 
-        mediaPlayer.setPlayerCallback(object : PlayerCallback {
+        mediaPlayer?.release()
+        mediaPlayer = MediaPlayerImpl()
+
+        mediaPlayer?.setPlayerCallback(object : PlayerCallback {
+
             override fun onPrepared() {
-                statePlayer0.value = statePlayer0.value?.copy(
+                _state.value = _state.value?.copy(
                     playerState = PlayerState.STATE_PREPARED,
                     currentPositionMs = 0L
                 )
+  //              mediaPlayer?.play()
+    //            _state.value = _state.value?.copy(playerState = PlayerState.STATE_PLAYING)
                 startProgressTimer()
             }
 
             override fun onCompleted() {
                 stopProgressTimer()
-                statePlayer0.value = statePlayer0.value?.copy(
+                _state.value = _state.value?.copy(
                     playerState = PlayerState.STATE_PREPARED,
                     currentPositionMs = 0L
                 )
@@ -67,56 +74,108 @@ class AudioPlayerViewModel(
 
             override fun onError() {
                 stopProgressTimer()
-                statePlayer0.value = statePlayer0.value?.copy(
+                _state.value = _state.value?.copy(
                     playerState = PlayerState.STATE_ERROR
                 )
             }
         })
-        mediaPlayer.prepare(url)
+        mediaPlayer?.prepare(url)
     }
 
     fun playbackControl() {
-        val currentState = statePlayer0.value?.playerState ?: PlayerState.STATE_DEFAULT
-
+        val currentState = _state.value?.playerState ?: PlayerState.STATE_DEFAULT
+        Log.d("AudioPlayerVM", "playbackControl: current state = $currentState")
         when (currentState) {
             PlayerState.STATE_PLAYING -> {
-                mediaPlayer.pause()
-                statePlayer0.value = statePlayer0.value?.copy(playerState = PlayerState.STATE_PAUSED)
+                mediaPlayer?.pause()
+                _state.value = _state.value?.copy(playerState = PlayerState.STATE_PAUSED)
+                stopProgressTimer()
             }
+
             PlayerState.STATE_PREPARED, PlayerState.STATE_PAUSED -> {
-                mediaPlayer.play()
-                statePlayer0.value = statePlayer0.value?.copy(playerState = PlayerState.STATE_PLAYING)
+                mediaPlayer?.play()
+                _state.value = _state.value?.copy(playerState = PlayerState.STATE_PLAYING)
                 startProgressTimer()
             }
+
             else -> {}
         }
     }
+
     private fun startProgressTimer() {
         progressJob = viewModelScope.launch {
             while (true) {
-                val progress = mediaPlayer.getProgress()
-                statePlayer0.value = statePlayer0.value?.copy(currentPositionMs = progress)
-                delay(1000)
+                val currentState =
+                    _state.value ?: continue // Если состояние не загружено — пропускаем
+
+                when (currentState.playerState) {
+                    PlayerState.STATE_PLAYING -> {
+                        val progress = mediaPlayer?.getProgress() ?: 0L
+                        _state.value = _state.value?.copy(currentPositionMs = progress)
+                        delay(1000)
+                    }
+
+                    else -> break // Выходим из цикла, если плеер не играет
+                }
             }
         }
     }
-             private fun stopProgressTimer() {
-                progressJob?.cancel()
-                progressJob = null
+
+    private fun stopProgressTimer() {
+        progressJob?.cancel()
+        progressJob = null
+    }
+
+    fun pauseOnScreenHide() {
+        if (_state.value?.playerState == PlayerState.STATE_PLAYING) {
+            mediaPlayer?.pause()
+            _state.value = _state.value?.copy(playerState = PlayerState.STATE_PAUSED)
+            stopProgressTimer()
+        }
+    }
+
+    override fun onCleared() {
+        Log.d("AudioPlayerVM", "onCleared called — cleaning up resources")
+        progressJob?.cancel()    // Отменяем корутину таймера
+        mediaPlayer?.release()  // Освобождаем плеер
+
+    }
+
+    fun resumePlayback() {
+        val currentState = _state.value ?: return
+
+        when (currentState.playerState) {
+            PlayerState.STATE_PLAYING -> {
+                // Плеер играл — пытаемся восстановить воспроизведение
+                _state.value = currentState.copy(playerState = PlayerState.STATE_PLAYING)
+                mediaPlayer?.play()
+                startProgressTimer()
+                Log.d("AudioPlayerVM", "Resuming playback from STATE_PLAYING")
             }
 
-            fun pauseOnScreenHide() {
-                if (statePlayer0.value?.playerState == PlayerState.STATE_PLAYING) {
-                    mediaPlayer.pause()
-                    statePlayer0.value = statePlayer0.value?.copy(playerState = PlayerState.STATE_PAUSED)
-                    stopProgressTimer()
-                }
+            PlayerState.STATE_PAUSED -> {
+                // Плеер на паузе — оставляем как есть
+                Log.d("AudioPlayerVM", "Player was paused — keeping state")
+                // Ничего не делаем: состояние уже корректное
             }
 
-           override fun onCleared() {
-               mediaPlayer.release()
-                super.onCleared()
+            PlayerState.STATE_PREPARED -> {
+                // Плеер готов, но не играет — запускаем
+                _state.value = currentState.copy(playerState = PlayerState.STATE_PLAYING)
+
+                startProgressTimer()
+                Log.d("AudioPlayerVM", "Starting playback from STATE_PREPARED")
             }
 
+            else -> {
+                Log.d(
+                    "AudioPlayerVM",
+                    "Cannot resume playback: state = ${currentState.playerState}"
+                )
+            }
+        }
+    }
 }
+
+
 

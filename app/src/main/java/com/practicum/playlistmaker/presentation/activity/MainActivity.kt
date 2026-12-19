@@ -31,7 +31,9 @@ class MainActivity : AppCompatActivity() {
 
        binding.bottomNavigationView.setupWithNavController(navController)
 
-
+        binding.bottomNavigationView.setOnItemReselectedListener { item ->
+            navController.popBackStack(item.itemId, false)
+        }
     }
 
     override fun onDestroy() {

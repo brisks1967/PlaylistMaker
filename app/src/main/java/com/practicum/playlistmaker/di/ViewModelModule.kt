@@ -18,7 +18,7 @@ val viewModelModule = module {
     single<InterfacePlayer> { MediaPlayerImpl() }
 
     // Регистрация AudioPlayerViewModel
-    single { AudioPlayerViewModel(get()) }
+    single { AudioPlayerViewModel() }
 
     // Регистрация SettingsViewModel
     single { SettingsViewModel(get()) }
