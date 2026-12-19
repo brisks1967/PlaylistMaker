@@ -10,13 +10,12 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.practicum.playlistmaker.R
-import com.practicum.playlistmaker.data.network.MediaPlayerImpl
 import com.practicum.playlistmaker.databinding.FragmentAudioBinding
-import com.practicum.playlistmaker.domain.api.InterfacePlayer
 import com.practicum.playlistmaker.domain.models.Track
 import com.practicum.playlistmaker.ui.ViewModel.AudioPlayerViewModel
 import com.practicum.playlistmaker.ui.ViewModel.PlayerState
@@ -24,13 +23,21 @@ import org.koin.core.component.KoinComponent
 import java.util.Locale
 import kotlin.getValue
 import com.practicum.playlistmaker.ui.ViewModel.SearchViewModel
-import kotlinx.coroutines.Job
+import com.practicum.playlistmaker.ui.ViewModel.SharedViewModel
+import org.koin.androidx.viewmodel.ext.android.viewModel
+
 
 class AudioFragment : Fragment(), KoinComponent {
     private var _binding: FragmentAudioBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: AudioPlayerViewModel by lazy { getKoin().get() }
-    private val searchViewModel: SearchViewModel by lazy { getKoin().get() }
+
+        //  private val viewModel: AudioPlayerViewModel by lazy { getKoin().get() }
+  //  private val searchViewModel: SearchViewModel by lazy { getKoin().get() }
+
+    private val viewModel: AudioPlayerViewModel by viewModel()
+    private val searchViewModel: SearchViewModel by viewModel()
+    // Общая ViewModel для передачи данных
+  //  private val sharedViewModel: SharedViewModel by activityViewModels()
 
 
     override fun onCreateView(
@@ -38,6 +45,7 @@ class AudioFragment : Fragment(), KoinComponent {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+
         _binding = FragmentAudioBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -48,9 +56,13 @@ class AudioFragment : Fragment(), KoinComponent {
 
         setupClickListeners()
 
-        searchViewModel.selectedTrack.observe(viewLifecycleOwner) { track ->
 
+// Общая ViewModel для передачи данных - подписка
+  //      sharedViewModel.selectedTrack.observe(viewLifecycleOwner)
+        searchViewModel.selectedTrack.observe(viewLifecycleOwner)  { track ->
+            Log.d("AudioFragment", "Observer triggered. Track received: ${track?.trackName ?: "null"}")
             if (track != null) {
+                Log.d("AudioFragment", "Calling viewModel.setTrack with ID: ${track.trackId}")
                 viewModel.setTrack(track)  // Передаем трек в логику плеера
                 makeUI(track)              // Обновляем UI плеера
             } else {

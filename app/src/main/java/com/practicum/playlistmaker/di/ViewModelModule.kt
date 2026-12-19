@@ -7,23 +7,28 @@ import com.practicum.playlistmaker.ui.ViewModel.FavouritViewModel
 import com.practicum.playlistmaker.ui.ViewModel.PlaylistViewModel
 import com.practicum.playlistmaker.ui.ViewModel.SearchViewModel
 import com.practicum.playlistmaker.ui.ViewModel.SettingsViewModel
+import com.practicum.playlistmaker.ui.ViewModel.SharedViewModel
 import org.koin.androidx.viewmodel.dsl.viewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
     // Регистрация SearchViewModel
-    single { SearchViewModel(get(), get()) }
+    viewModel { SearchViewModel(get(), get()) }
+    // Регистрация AudioPlayerViewModel
+    viewModel { AudioPlayerViewModel(get<InterfacePlayer>()) }
+     // Общая ViewModel для SearchFragment и AudioFragment
+    //viewModel { SharedViewModel() }
+
 
     //Регистрация реализации MediaPlayerImpl
     single<InterfacePlayer> { MediaPlayerImpl() }
 
-    // Регистрация AudioPlayerViewModel
-    single { AudioPlayerViewModel() }
+
 
     // Регистрация SettingsViewModel
     single { SettingsViewModel(get()) }
 
    // Регистрация Фрагментов
-    single { FavouritViewModel() }
-    single { PlaylistViewModel() }
+    viewModel { FavouritViewModel() }
+    viewModel { PlaylistViewModel() }
 }

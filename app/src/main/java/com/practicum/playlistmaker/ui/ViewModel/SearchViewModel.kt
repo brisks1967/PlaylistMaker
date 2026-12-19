@@ -114,9 +114,13 @@ class SearchViewModel(
     }
 
     fun onTrackClicked(track: Track) {
-
+        Log.d("SearchVM", "=== TRACK CLICKED ===")
+        Log.d("SearchVM", "Track name: ${track.trackName}, ID: ${track.trackId}")
+        Log.d("SearchVM", "Other fields: artist=${track.artistName}, duration=${track.trackTimeMillis}")
         //трек на который кликнули и который мы будем проигрывать  - присвоение данных
         _selectedTrack.value = track
+
+        Log.d("SearchVM", "Selected track SET successfully. Current value: ${_selectedTrack.value?.trackName ?: "NULL"}")
 
         viewModelScope.launch(Dispatchers.IO) {
             playTrackInteractor.workTrack(track)

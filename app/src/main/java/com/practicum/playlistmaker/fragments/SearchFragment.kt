@@ -13,6 +13,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.practicum.playlistmaker.databinding.FragmentSearchBinding
@@ -24,6 +25,7 @@ import com.practicum.playlistmaker.ui.ViewModel.SearchViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.component.KoinComponent
 import com.practicum.playlistmaker.R
+import com.practicum.playlistmaker.ui.ViewModel.SharedViewModel
 
 class SearchFragment : Fragment(), KoinComponent {
     private var _binding: FragmentSearchBinding? = null
@@ -35,6 +37,7 @@ class SearchFragment : Fragment(), KoinComponent {
 
     private lateinit var searchDebouncer: SearchDebouncer
     private val viewModel: SearchViewModel by viewModel()
+  //  private val sharedViewModel: SharedViewModel by activityViewModels()  // Общая ViewModel для SearchFragment и AudioFragment
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -231,6 +234,7 @@ class SearchFragment : Fragment(), KoinComponent {
 //  Сообщаем ViewModel о клике (чтобы сохранить трек в историю и передать в плеер)
 
         viewModel.onTrackClicked(track)
+//        sharedViewModel.setSelectedTrack(track) // Сохраняем трек в общую ViewModel
         findNavController().navigate(R.id.action_search_to_audio)
 
 

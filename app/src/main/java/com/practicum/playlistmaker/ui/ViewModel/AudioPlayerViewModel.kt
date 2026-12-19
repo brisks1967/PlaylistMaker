@@ -6,7 +6,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.practicum.playlistmaker.data.network.MediaPlayerImpl
 import com.practicum.playlistmaker.domain.api.InterfacePlayer
 import com.practicum.playlistmaker.domain.models.Track
 import kotlinx.coroutines.Job
@@ -15,7 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
 
-class AudioPlayerViewModel() : ViewModel() {
+class AudioPlayerViewModel( private val mediaPlayer: InterfacePlayer) : ViewModel() {
     // организация подписки
     private val _state = MutableLiveData<PlayerUiState>(
         PlayerUiState(
@@ -31,13 +30,16 @@ class AudioPlayerViewModel() : ViewModel() {
     val trackData: LiveData<Track> = _trackData
 
     private var progressJob: Job? = null
-    private var mediaPlayer: InterfacePlayer? = null
+        // private var mediaPlayer: InterfacePlayer? = null
 
     fun setTrack(track: Track) {
         Log.d("AudioPlayerVM", "setTrack called for track: ${track.trackName}")
+        Log.d("AudioPlayerVM", "Preview URL: ${track.previewUrl}")
         // Если трек уже установлен и совпадает, ничего не делаем
         val currentState = _state.value ?: return
+        Log.d("AudioPlayerVM", "scurrentState: ${_state.value }")
         if (currentState.track?.trackId == track.trackId) {
+            Log.d("AudioPlayerVM", "SKIP: Same track ID detected")
             // Трек тот же самый. Не сбрасываем позицию, не готовим заново.
             return
         }
@@ -46,15 +48,17 @@ class AudioPlayerViewModel() : ViewModel() {
         _trackData.value = track
         val url = track.previewUrl
 
+        Log.d("SearchDebug", "Трек С ссылкой: ${track.trackName} -> $url")
 
         if (url.isNullOrBlank()) return
+        Log.e("AudioPlayerVM", "No preview URL for track: ${track.trackName}")
+        mediaPlayer.release()
+  //      mediaPlayer = MediaPlayerImpl()
 
-        mediaPlayer?.release()
-        mediaPlayer = MediaPlayerImpl()
-
-        mediaPlayer?.setPlayerCallback(object : PlayerCallback {
+        mediaPlayer.setPlayerCallback(object : PlayerCallback {
 
             override fun onPrepared() {
+                Log.d("AudioPlayerVM", "Player prepared for track: ${track.trackName}")
                 _state.value = _state.value?.copy(
                     playerState = PlayerState.STATE_PREPARED,
                     currentPositionMs = 0L
@@ -73,13 +77,15 @@ class AudioPlayerViewModel() : ViewModel() {
             }
 
             override fun onError() {
+                Log.e("AudioPlayerVM", "Player error for track: ${track.trackName}")
                 stopProgressTimer()
                 _state.value = _state.value?.copy(
                     playerState = PlayerState.STATE_ERROR
                 )
+
             }
         })
-        mediaPlayer?.prepare(url)
+        mediaPlayer.prepare(url)
     }
 
     fun playbackControl() {
@@ -87,13 +93,13 @@ class AudioPlayerViewModel() : ViewModel() {
         Log.d("AudioPlayerVM", "playbackControl: current state = $currentState")
         when (currentState) {
             PlayerState.STATE_PLAYING -> {
-                mediaPlayer?.pause()
+                mediaPlayer.pause()
                 _state.value = _state.value?.copy(playerState = PlayerState.STATE_PAUSED)
                 stopProgressTimer()
             }
 
             PlayerState.STATE_PREPARED, PlayerState.STATE_PAUSED -> {
-                mediaPlayer?.play()
+                mediaPlayer.play()
                 _state.value = _state.value?.copy(playerState = PlayerState.STATE_PLAYING)
                 startProgressTimer()
             }
@@ -128,7 +134,12 @@ class AudioPlayerViewModel() : ViewModel() {
 
     fun pauseOnScreenHide() {
         if (_state.value?.playerState == PlayerState.STATE_PLAYING) {
-            mediaPlayer?.pause()
+
+
+       //     mediaPlayer?.play()
+        //    startProgressTimer()
+
+            mediaPlayer.pause()
             _state.value = _state.value?.copy(playerState = PlayerState.STATE_PAUSED)
             stopProgressTimer()
         }
@@ -137,44 +148,10 @@ class AudioPlayerViewModel() : ViewModel() {
     override fun onCleared() {
         Log.d("AudioPlayerVM", "onCleared called — cleaning up resources")
         progressJob?.cancel()    // Отменяем корутину таймера
-        mediaPlayer?.release()  // Освобождаем плеер
+        mediaPlayer.release()  // Освобождаем плеер
 
     }
 
-    fun resumePlayback() {
-        val currentState = _state.value ?: return
-
-        when (currentState.playerState) {
-            PlayerState.STATE_PLAYING -> {
-                // Плеер играл — пытаемся восстановить воспроизведение
-                _state.value = currentState.copy(playerState = PlayerState.STATE_PLAYING)
-                mediaPlayer?.play()
-                startProgressTimer()
-                Log.d("AudioPlayerVM", "Resuming playback from STATE_PLAYING")
-            }
-
-            PlayerState.STATE_PAUSED -> {
-                // Плеер на паузе — оставляем как есть
-                Log.d("AudioPlayerVM", "Player was paused — keeping state")
-                // Ничего не делаем: состояние уже корректное
-            }
-
-            PlayerState.STATE_PREPARED -> {
-                // Плеер готов, но не играет — запускаем
-                _state.value = currentState.copy(playerState = PlayerState.STATE_PLAYING)
-
-                startProgressTimer()
-                Log.d("AudioPlayerVM", "Starting playback from STATE_PREPARED")
-            }
-
-            else -> {
-                Log.d(
-                    "AudioPlayerVM",
-                    "Cannot resume playback: state = ${currentState.playerState}"
-                )
-            }
-        }
-    }
 }
 
 

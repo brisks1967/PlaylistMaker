@@ -44,6 +44,7 @@
         tools:layout="@layout/fragment_audio"/>
 
 
+
     <fragment
         android:id="@+id/nav_playlistFragment"
         android:name="com.practicum.playlistmaker.fragments.PlaylistFragment"
