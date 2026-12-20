@@ -16,6 +16,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.databinding.FragmentAudioBinding
+import com.practicum.playlistmaker.domain.CurrentTrackRepository
 import com.practicum.playlistmaker.domain.models.Track
 import com.practicum.playlistmaker.ui.ViewModel.AudioPlayerViewModel
 import com.practicum.playlistmaker.ui.ViewModel.PlayerState
@@ -25,19 +26,19 @@ import kotlin.getValue
 import com.practicum.playlistmaker.ui.ViewModel.SearchViewModel
 import com.practicum.playlistmaker.ui.ViewModel.SharedViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
+import org.koin.core.component.inject
 
 
 class AudioFragment : Fragment(), KoinComponent {
     private var _binding: FragmentAudioBinding? = null
     private val binding get() = _binding!!
 
-        //  private val viewModel: AudioPlayerViewModel by lazy { getKoin().get() }
-  //  private val searchViewModel: SearchViewModel by lazy { getKoin().get() }
+    //  private val viewModel: AudioPlayerViewModel by lazy { getKoin().get() }
+    //  private val searchViewModel: SearchViewModel by lazy { getKoin().get() }
 
     private val viewModel: AudioPlayerViewModel by viewModel()
     private val searchViewModel: SearchViewModel by viewModel()
-    // Общая ViewModel для передачи данных
-  //  private val sharedViewModel: SharedViewModel by activityViewModels()
+    private val currentTrackRepo: CurrentTrackRepository by inject()
 
 
     override fun onCreateView(
@@ -57,18 +58,16 @@ class AudioFragment : Fragment(), KoinComponent {
         setupClickListeners()
 
 
-// Общая ViewModel для передачи данных - подписка
-  //      sharedViewModel.selectedTrack.observe(viewLifecycleOwner)
-        searchViewModel.selectedTrack.observe(viewLifecycleOwner)  { track ->
-            Log.d("AudioFragment", "Observer triggered. Track received: ${track?.trackName ?: "null"}")
-            if (track != null) {
-                Log.d("AudioFragment", "Calling viewModel.setTrack with ID: ${track.trackId}")
-                viewModel.setTrack(track)  // Передаем трек в логику плеера
-                makeUI(track)              // Обновляем UI плеера
-            } else {
-                Log.w("Fragment", "Трек не установлен")
-            }
+        val track = currentTrackRepo.getCurrentTrack()
+
+        if (track != null) {
+
+            viewModel.setTrack(track)  // Передаем трек в логику плеера
+            makeUI(track)              // Обновляем UI плеера
+        } else {
+            Log.w("Fragment", "Трек не установлен")
         }
+
 
         viewModel.trackData.observe(viewLifecycleOwner) { trackModel ->
             if (trackModel != null) {
@@ -105,7 +104,6 @@ class AudioFragment : Fragment(), KoinComponent {
                 val timeString = SimpleDateFormat("mm:ss", Locale.getDefault()).format(safePosition)
                 binding.timeAP.text = timeString
             } catch (e: Exception) {
-                Log.e("Fragment", "Ошибка форматирования времени", e)
                 binding.timeAP.text = "00:00"
             }
 
@@ -210,11 +208,8 @@ class AudioFragment : Fragment(), KoinComponent {
     override fun onResume() {
         super.onResume()
 
-        Log.d("AudioFragment", "onResume called — attempting to resume playback")
-
-
         val state = viewModel.statePlayer.value ?: return
-        Log.d("AudioFragment", "Current state after resume: ${state.playerState}")
+
         binding.buttonPlayAP.isEnabled = state.playerState != PlayerState.STATE_DEFAULT
         binding.buttonPlayAP.setImageResource(
             if (state.playerState == PlayerState.STATE_PLAYING)

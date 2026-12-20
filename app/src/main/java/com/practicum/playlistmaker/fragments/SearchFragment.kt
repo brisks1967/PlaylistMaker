@@ -25,19 +25,21 @@ import com.practicum.playlistmaker.ui.ViewModel.SearchViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.component.KoinComponent
 import com.practicum.playlistmaker.R
-import com.practicum.playlistmaker.ui.ViewModel.SharedViewModel
+import com.practicum.playlistmaker.domain.CurrentTrackRepository
+import org.koin.core.component.inject
 
 class SearchFragment : Fragment(), KoinComponent {
     private var _binding: FragmentSearchBinding? = null
     private val binding get() = _binding!!
     var processingClick = false
-    var saveText : String = ""
+    var saveText: String = ""
 
     private val trackadapter = TrackAdapter { clickedTrack -> handleItemClick(clickedTrack) }
 
     private lateinit var searchDebouncer: SearchDebouncer
     private val viewModel: SearchViewModel by viewModel()
-  //  private val sharedViewModel: SharedViewModel by activityViewModels()  // Общая ViewModel для SearchFragment и AudioFragment
+    private val currentTrackRepo: CurrentTrackRepository by inject()
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -51,10 +53,11 @@ class SearchFragment : Fragment(), KoinComponent {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        searchDebouncer=SearchDebouncer()
+        searchDebouncer = SearchDebouncer()
 
         // Настройка recyclerView
-        binding.recyclerView.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+        binding.recyclerView.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         binding.recyclerView.adapter = trackadapter
 
         // Настройка наполнения UI
@@ -125,6 +128,7 @@ class SearchFragment : Fragment(), KoinComponent {
                         binding.noInternet.visibility = View.GONE
                     }
                 }
+
                 else -> {
                     Log.w("SearchFragment", "Unknown search mode: ${state.mode}")
                 }
@@ -137,7 +141,8 @@ class SearchFragment : Fragment(), KoinComponent {
             binding.inputEditText.setText("")
 
             // Скрываем клавиатуру
-            val inputMethodManager = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            val inputMethodManager =
+                requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
             inputMethodManager?.hideSoftInputFromWindow(binding.inputEditText.windowToken, 0)
             // обработка коллизии
             viewModel.clearSearchAndLoadHistory()
@@ -173,11 +178,12 @@ class SearchFragment : Fragment(), KoinComponent {
                 viewModel.search(query)
 
                 // скрываем клавиатуру, т.к польз сказал что готово
-                val inputMethodManager = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                val inputMethodManager =
+                    requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
                 inputMethodManager?.hideSoftInputFromWindow(binding.inputEditText.windowToken, 0)
 
                 true // сообщение системе
-            }else {
+            } else {
                 false  // Если это была не кнопка пуск, система разбирается
             }
         }
@@ -213,6 +219,7 @@ class SearchFragment : Fragment(), KoinComponent {
             }
         }
     }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("EDIT_TEXT_KEY", saveText)
@@ -232,15 +239,16 @@ class SearchFragment : Fragment(), KoinComponent {
         processingClick = true
 
 //  Сообщаем ViewModel о клике (чтобы сохранить трек в историю и передать в плеер)
-
+        currentTrackRepo.setCurrentTrack(track)  // Сохраняем Трек в  хранилище
         viewModel.onTrackClicked(track)
-//        sharedViewModel.setSelectedTrack(track) // Сохраняем трек в общую ViewModel
+
         findNavController().navigate(R.id.action_search_to_audio)
 
 
         // Обработка задержки клика по треку
         Handler(Looper.getMainLooper()).postDelayed({
-            processingClick = false}, AppConst.TRACK_CLICK_DEBOUNCE_DELAY)
+            processingClick = false
+        }, AppConst.TRACK_CLICK_DEBOUNCE_DELAY)
     }
 
     override fun onDestroyView() {

@@ -33,34 +33,34 @@ class AudioPlayerViewModel( private val mediaPlayer: InterfacePlayer) : ViewMode
         // private var mediaPlayer: InterfacePlayer? = null
 
     fun setTrack(track: Track) {
-        Log.d("AudioPlayerVM", "setTrack called for track: ${track.trackName}")
-        Log.d("AudioPlayerVM", "Preview URL: ${track.previewUrl}")
-        // Если трек уже установлен и совпадает, ничего не делаем
-        val currentState = _state.value ?: return
-        Log.d("AudioPlayerVM", "scurrentState: ${_state.value }")
-        if (currentState.track?.trackId == track.trackId) {
-            Log.d("AudioPlayerVM", "SKIP: Same track ID detected")
-            // Трек тот же самый. Не сбрасываем позицию, не готовим заново.
-            return
-        }
+
+        clearCallbacks()
 
         _state.value = _state.value?.copy(track = track)
         _trackData.value = track
         val url = track.previewUrl
 
-        Log.d("SearchDebug", "Трек С ссылкой: ${track.trackName} -> $url")
+        if (url.isNullOrBlank()) {
 
-        if (url.isNullOrBlank()) return
-        Log.e("AudioPlayerVM", "No preview URL for track: ${track.trackName}")
-        mediaPlayer.release()
+            return
+        }
+
   //      mediaPlayer = MediaPlayerImpl()
+
+
+        // Сбрасываем состояние перед новой подготовкой
+        _state.value = _state.value?.copy(
+            playerState = PlayerState.STATE_DEFAULT,
+            currentPositionMs = 0L
+        )
 
         mediaPlayer.setPlayerCallback(object : PlayerCallback {
 
             override fun onPrepared() {
-                Log.d("AudioPlayerVM", "Player prepared for track: ${track.trackName}")
+
+                mediaPlayer.play()
                 _state.value = _state.value?.copy(
-                    playerState = PlayerState.STATE_PREPARED,
+                    playerState = PlayerState.STATE_PLAYING,
                     currentPositionMs = 0L
                 )
   //              mediaPlayer?.play()
@@ -77,7 +77,7 @@ class AudioPlayerViewModel( private val mediaPlayer: InterfacePlayer) : ViewMode
             }
 
             override fun onError() {
-                Log.e("AudioPlayerVM", "Player error for track: ${track.trackName}")
+
                 stopProgressTimer()
                 _state.value = _state.value?.copy(
                     playerState = PlayerState.STATE_ERROR
@@ -90,7 +90,7 @@ class AudioPlayerViewModel( private val mediaPlayer: InterfacePlayer) : ViewMode
 
     fun playbackControl() {
         val currentState = _state.value?.playerState ?: PlayerState.STATE_DEFAULT
-        Log.d("AudioPlayerVM", "playbackControl: current state = $currentState")
+
         when (currentState) {
             PlayerState.STATE_PLAYING -> {
                 mediaPlayer.pause()
@@ -104,7 +104,29 @@ class AudioPlayerViewModel( private val mediaPlayer: InterfacePlayer) : ViewMode
                 startProgressTimer()
             }
 
-            else -> {}
+            PlayerState.STATE_DEFAULT -> {
+                // Если трек установлен, готовим и запускаем
+                val track = _trackData.value
+                if (track != null && track.previewUrl != null) {
+                    // Проверяем, не подготовлен ли уже плеер
+                    if (_state.value?.playerState != PlayerState.STATE_PREPARED) {
+                        mediaPlayer.prepare(track.previewUrl)
+                        mediaPlayer.play()
+                        _state.value = _state.value?.copy(
+                            playerState = PlayerState.STATE_PLAYING,
+                            currentPositionMs = 0L
+                        )
+                        startProgressTimer()
+                    } else {
+                        // Если уже подготовлен — просто запускаем
+                        mediaPlayer.play()
+                        _state.value = _state.value?.copy(playerState = PlayerState.STATE_PLAYING)
+                    }
+                } else {
+                    Log.w("AudioPlayerVM", "Cannot play: no track or URL")
+                }
+            }
+                else -> {}
         }
     }
 
@@ -146,12 +168,14 @@ class AudioPlayerViewModel( private val mediaPlayer: InterfacePlayer) : ViewMode
     }
 
     override fun onCleared() {
-        Log.d("AudioPlayerVM", "onCleared called — cleaning up resources")
+
         progressJob?.cancel()    // Отменяем корутину таймера
-        mediaPlayer.release()  // Освобождаем плеер
+
 
     }
-
+    private fun clearCallbacks() {
+        mediaPlayer.setPlayerCallback(null) // Снимаем все колбэки
+    }
 }
 
 

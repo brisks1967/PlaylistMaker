@@ -8,7 +8,7 @@ interface InterfacePlayer {
     fun pause()
     fun getProgress(): Long // Текущее время в мс
     fun release()
-    fun setPlayerCallback(callback: PlayerCallback) // Для уведомлений
+    fun setPlayerCallback(callback: PlayerCallback?) // Для уведомлений
 }
 
 interface PlayerCallback {

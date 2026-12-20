@@ -1,7 +1,11 @@
 package com.practicum.playlistmaker.di
 
 import com.practicum.playlistmaker.data.network.MediaPlayerImpl
+import com.practicum.playlistmaker.data.network.TrackRepositoryImpl
+import com.practicum.playlistmaker.domain.CurrentTrackRepository
+import com.practicum.playlistmaker.domain.CurrentTrackRepositoryImpl
 import com.practicum.playlistmaker.domain.api.InterfacePlayer
+import com.practicum.playlistmaker.domain.api.TrackRepository
 import com.practicum.playlistmaker.ui.ViewModel.AudioPlayerViewModel
 import com.practicum.playlistmaker.ui.ViewModel.FavouritViewModel
 import com.practicum.playlistmaker.ui.ViewModel.PlaylistViewModel
@@ -16,13 +20,15 @@ val viewModelModule = module {
     viewModel { SearchViewModel(get(), get()) }
     // Регистрация AudioPlayerViewModel
     viewModel { AudioPlayerViewModel(get<InterfacePlayer>()) }
-     // Общая ViewModel для SearchFragment и AudioFragment
-    //viewModel { SharedViewModel() }
+
+
+    // Репозиторий для текущего трека (один экземпляр на все приложение)
+    single<CurrentTrackRepository> { CurrentTrackRepositoryImpl() }
+    single<TrackRepository> { TrackRepositoryImpl(get(), get(), get()) }
 
 
     //Регистрация реализации MediaPlayerImpl
     single<InterfacePlayer> { MediaPlayerImpl() }
-
 
 
     // Регистрация SettingsViewModel
