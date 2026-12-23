@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/nav_libFragment">
+
+
+
+    <fragment
+        android:id="@+id/nav_searchFragment"
+        android:name="com.practicum.playlistmaker.fragments.SearchFragment"
+        android:label="Search"
+        tools:layout="@layout/fragment_search">
+
+        <action
+            android:id="@+id/action_search_to_audio"
+            app:destination="@id/nav_audioFragment" />
+
+    </fragment>
+
+
+    <fragment
+        android:id="@+id/nav_libFragment"
+        android:name="com.practicum.playlistmaker.fragments.LibFragment"
+        android:label="Lib"
+        tools:layout="@layout/fragment_lib"/>
+
+    <fragment
+        android:id="@+id/nav_settingsFragment"
+        android:name="com.practicum.playlistmaker.fragments.SettingsFragment"
+        android:label="Settings"
+        tools:layout="@layout/fragment_settings"
+        />
+
+
+
+
+    <!-- ЭКРАН ПЛЕЕРА   -->
+    <fragment
+        android:id="@+id/nav_audioFragment"
+        android:name="com.practicum.playlistmaker.fragments.AudioFragment"
+        android:label="Audioplayer"
+        tools:layout="@layout/fragment_audio"/>
+
+
+
+    <fragment
+        android:id="@+id/nav_playlistFragment"
+        android:name="com.practicum.playlistmaker.fragments.PlaylistFragment"
+        android:label="Playlist"
+        tools:layout="@layout/fragment_playlist"/>
+
+    <fragment
+        android:id="@+id/nav_favouritFragment"
+        android:name="com.practicum.playlistmaker.fragments.FavouritFragment"
+        android:label="Favourit"
+        tools:layout="@layout/fragment_favourit"/>
+
+
+</navigation>

@@ -1,6 +1,6 @@
 [versions]
-agp = "9.1.1"
-coreKtx = "1.19.1"
+agp = "9.5.3"
+coreKtx = "1.20.0"
 glide = "5.0.9"
 gson = "2.15.0"
 junit = "4.13.2"
@@ -11,16 +11,22 @@ activity = "1.13.0"
 constraintlayout = "2.2.2"
 
 
-materialVersion = "1.14.0"
-retrofit = "3.0.0"
-lifecycleLivedataKtx = "2.11.0"
-koinAndroid = "3.5.0"
-fragment = "1.5.5"
-viewpager2 = "1.1.0"
 
+materialVersion = "1.14.0"
+navigationFragmentKtx = "2.10.2"
+retrofit = "3.0.0"
+lifecycleLivedataKtx = "2.11.1"
+koinAndroid = "4.2.2"
+fragment = "1.9.2"
+viewpager2 = "1.1.0"
+databindingRuntime = "9.5.3"
+
+kotlin = "2.4.20"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-navigation-fragment-ktx = { module = "androidx.navigation:navigation-fragment-ktx", version.ref = "navigationFragmentKtx" }
+androidx-navigation-ui-ktx = { module = "androidx.navigation:navigation-ui-ktx", version.ref = "navigationFragmentKtx" }
 androidx-viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpager2" }
 compiler = { module = "com.github.bumptech.glide:compiler", version.ref = "glide" }
 converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "retrofit" }
@@ -32,6 +38,7 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+
 material-v161 = { module = "com.google.android.material:material", version.ref = "materialVersion" }
 
 
@@ -42,9 +49,10 @@ koin-android = { module = "io.insert-koin:koin-android", version.ref = "koinAndr
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koinAndroid" }
 
 androidx-fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version.ref = "fragment" }
+androidx-databinding-runtime = { group = "androidx.databinding", name = "databinding-runtime", version.ref = "databindingRuntime" }
 
 
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-
+kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
