@@ -43,7 +43,7 @@ class SettingsFragment: Fragment(), KoinComponent  {
                 themeSwitcher.isChecked = isDark
             }
         }
-        // грузим текущее состояние темы из viewModel
+        // грузим текущее состояние темы из viewModel .......
         viewModel.loadTheme()
 
 

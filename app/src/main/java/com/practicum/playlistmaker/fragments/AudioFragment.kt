@@ -3,14 +3,17 @@ package com.practicum.playlistmaker.fragments
 import android.content.Context
 import java.text.SimpleDateFormat
 import android.os.Bundle
+
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -24,7 +27,6 @@ import org.koin.core.component.KoinComponent
 import java.util.Locale
 import kotlin.getValue
 import com.practicum.playlistmaker.ui.ViewModel.SearchViewModel
-import com.practicum.playlistmaker.ui.ViewModel.SharedViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.component.inject
 
@@ -36,9 +38,9 @@ class AudioFragment : Fragment(), KoinComponent {
     //  private val viewModel: AudioPlayerViewModel by lazy { getKoin().get() }
     //  private val searchViewModel: SearchViewModel by lazy { getKoin().get() }
 
-    private val viewModel: AudioPlayerViewModel by viewModel()
-    private val searchViewModel: SearchViewModel by viewModel()
-    private val currentTrackRepo: CurrentTrackRepository by inject()
+    private val audioPlayerVM: AudioPlayerViewModel by viewModel() // ViewModel для плеера
+
+ //   private val currentTrackRepo: CurrentTrackRepository by inject()
 
 
     override fun onCreateView(
@@ -49,34 +51,44 @@ class AudioFragment : Fragment(), KoinComponent {
 
         _binding = FragmentAudioBinding.inflate(inflater, container, false)
         return binding.root
+
     }
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         setupClickListeners()
 
+        Log.d("AudioFragment", ">>> AudioFragment создан. Начинаем наблюдение за trackData")
+        Log.d("AudioFragment", ">>> Fragment создан. ID ViewModel: ${System.identityHashCode(audioPlayerVM)}")
 
-        val track = currentTrackRepo.getCurrentTrack()
+// Наблюдаем за треком — он уже обновляется в audioPlayerVM
 
-        if (track != null) {
-
-            viewModel.setTrack(track)  // Передаем трек в логику плеера
-            makeUI(track)              // Обновляем UI плеера
-        } else {
-            Log.w("Fragment", "Трек не установлен")
-        }
-
-
-        viewModel.trackData.observe(viewLifecycleOwner) { trackModel ->
+        audioPlayerVM.trackData.observe(viewLifecycleOwner) { trackModel ->
+            Log.d("AudioFragment", ">>> Получен трек: ${trackModel?.trackName}")
             if (trackModel != null) {
+                Log.d("AudioFragment", ">>> Получен трек: ${trackModel.trackName}. Вызываем makeUI")
                 makeUI(trackModel)
+                Log.d("AudioFragment", ">>> Вызываем viewModel.setTrack(...)")
+                    //  audioPlayerVM.prepareTrack(trackModel)
+                audioPlayerVM.setTrack(trackModel)
             }
         }
 
-        viewModel.statePlayer.observe(viewLifecycleOwner) { state ->
+        // Наблюдаем за состоянием плеера
+        audioPlayerVM.statePlayer.observe(viewLifecycleOwner) { state ->
+            // Обновляем UI на основе состояния плеера
+            Log.d("AudioFragment", ">>> Состояние плеера изменилось: ${state.playerState}")
+            // Кнопка активна, если состояние НЕ DEFAULT (т.е. PREPARED или PLAYING)
+            binding.buttonPlayAP.isEnabled = state.playerState != PlayerState.STATE_DEFAULT
 
+            Log.d("AudioFragment", "Кнопка Play: ${if (state.playerState != PlayerState.STATE_DEFAULT) "ACTIVE" else "INACTIVE"}")
+            binding.buttonPlayAP.setImageResource(
+                if (state.playerState == PlayerState.STATE_PLAYING)
+                    R.drawable.button_pause
+                else
+                    R.drawable.button_play_song
+            )
 
             //Обработка ОШИБКИ
             if (state.playerState == PlayerState.STATE_ERROR) {
@@ -87,16 +99,16 @@ class AudioFragment : Fragment(), KoinComponent {
                 return@observe // Прерываем
             }
 
-            //Обновляем кнопку Play/Pause
-            val isPlaying = state.playerState == PlayerState.STATE_PLAYING
-            if (isPlaying) {
-                binding.buttonPlayAP.setImageResource(R.drawable.button_pause)
-            } else {
-                binding.buttonPlayAP.setImageResource(R.drawable.button_play_song)
-            }
-
-            // Блокируем кнопку, если плеер не готов (DEFAULT)
-            binding.buttonPlayAP.isEnabled = state.playerState != PlayerState.STATE_DEFAULT
+  //          //Обновляем кнопку Play/Pause
+    //        val isPlaying = state.playerState == PlayerState.STATE_PLAYING
+  //          if (isPlaying) {
+  //              binding.buttonPlayAP.setImageResource(R.drawable.button_pause)
+   //         } else {
+   //             binding.buttonPlayAP.setImageResource(R.drawable.button_play_song)
+   //         }
+//
+   //         // Блокируем кнопку, если плеер не готов (DEFAULT)
+  //          binding.buttonPlayAP.isEnabled = state.playerState != PlayerState.STATE_DEFAULT
 
             //форматирование времени
             val safePosition = if (state.currentPositionMs < 0) 0 else state.currentPositionMs
@@ -108,7 +120,7 @@ class AudioFragment : Fragment(), KoinComponent {
             }
 
         }
-
+        setupClickListeners()
     }
 
 
@@ -117,15 +129,15 @@ class AudioFragment : Fragment(), KoinComponent {
             findNavController().popBackStack() // Закрыть этот экран
         }
         binding.buttonAddAP.setOnClickListener {
-            Log.d("Player", "Нажата кнопка  - Добавить в плейлист!")
+            Log.d("AudioFragment", "Нажата кнопка  - Добавить в плейлист!")
         }
         binding.buttonPlayAP.setOnClickListener {
-            Log.d("Player", "Клик по кнопке Play — ДО вызова playbackControl()")
-            viewModel.playbackControl()
-            Log.d("Player", "Нажата кнопка Play!")
+            Log.d("AudioFragment", "Клик по кнопке Play — ДО вызова playbackControl()")
+            audioPlayerVM.playbackControl()
+            Log.d("AudioFragment", "Нажата кнопка Play!")
         }
         binding.buttonFavouritesAP.setOnClickListener {
-            Log.d("Player", "Нажата кнопка Добавить в избранное!")
+            Log.d("AudioFragment", "Нажата кнопка Добавить в избранное!")
         }
     }
 
@@ -166,7 +178,7 @@ class AudioFragment : Fragment(), KoinComponent {
 
         //Обложка -   замена URL - картинки 100х100 на 512х512
         val coverUrl = track.artworkUrl100?.replaceAfterLast('/', "512x512bb.jpg")
-
+        Log.d("AudioFragment", "Обложка......")
         loadCoverImageGlideAP(binding.imageTrackAP, coverUrl)
     }
 
@@ -189,38 +201,39 @@ class AudioFragment : Fragment(), KoinComponent {
     override fun onPause() {
         super.onPause()
 
-        viewModel.pauseOnScreenHide()
+        audioPlayerVM.pauseOnScreenHide()
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
         super.onViewStateRestored(savedInstanceState)
-        viewModel.statePlayer.value?.let { state ->
-            binding.buttonPlayAP.isEnabled = state.playerState != PlayerState.STATE_DEFAULT
-            binding.buttonPlayAP.setImageResource(
-                if (state.playerState == PlayerState.STATE_PLAYING)
-                    R.drawable.button_pause
-                else
-                    R.drawable.button_play_song
-            )
-        }
+            //    audioPlayerVM.statePlayer.value?.let { state ->
+        //    binding.buttonPlayAP.isEnabled = state.playerState != PlayerState.STATE_DEFAULT
+        //    binding.buttonPlayAP.setImageResource(
+         //       if (state.playerState == PlayerState.STATE_PLAYING)
+         //           R.drawable.button_pause
+         //       else
+        //            R.drawable.button_play_song
+         //   )
+       // }
     }
 
     override fun onResume() {
         super.onResume()
 
-        val state = viewModel.statePlayer.value ?: return
-
-        binding.buttonPlayAP.isEnabled = state.playerState != PlayerState.STATE_DEFAULT
-        binding.buttonPlayAP.setImageResource(
-            if (state.playerState == PlayerState.STATE_PLAYING)
-                R.drawable.button_pause
-            else
-                R.drawable.button_play_song
-        )
+  //      val state = audioPlayerVM.statePlayer.value ?: return
+//
+  //      binding.buttonPlayAP.isEnabled = state.playerState != PlayerState.STATE_DEFAULT
+  //      binding.buttonPlayAP.setImageResource(
+  //          if (state.playerState == PlayerState.STATE_PLAYING)
+  //              R.drawable.button_pause
+  //          else
+  //              R.drawable.button_play_song
+  //      )
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
     }
+
 }
