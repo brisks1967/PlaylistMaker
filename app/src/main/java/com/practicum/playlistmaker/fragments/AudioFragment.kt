@@ -35,12 +35,11 @@ class AudioFragment : Fragment(), KoinComponent {
     private var _binding: FragmentAudioBinding? = null
     private val binding get() = _binding!!
 
-    //  private val viewModel: AudioPlayerViewModel by lazy { getKoin().get() }
-    //  private val searchViewModel: SearchViewModel by lazy { getKoin().get() }
-
     private val audioPlayerVM: AudioPlayerViewModel by viewModel() // ViewModel для плеера
 
- //   private val currentTrackRepo: CurrentTrackRepository by inject()
+    private val currentTrackRepo: CurrentTrackRepository by inject()
+
+
 
 
     override fun onCreateView(
@@ -57,31 +56,34 @@ class AudioFragment : Fragment(), KoinComponent {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setupClickListeners()
 
         Log.d("AudioFragment", ">>> AudioFragment создан. Начинаем наблюдение за trackData")
         Log.d("AudioFragment", ">>> Fragment создан. ID ViewModel: ${System.identityHashCode(audioPlayerVM)}")
 
-// Наблюдаем за треком — он уже обновляется в audioPlayerVM
-
+// Получаем трек из общего репозитория
+        val currentTrack = currentTrackRepo.getCurrentTrack()
+        if (currentTrack != null) {
+            audioPlayerVM.setTrack(currentTrack)
+        } else {
+            Log.w("AudioFragment", "Трек не найден в репозитории!")
+        }
+// Наблюдаем изменением данных - тут только отрисовка
         audioPlayerVM.trackData.observe(viewLifecycleOwner) { trackModel ->
             Log.d("AudioFragment", ">>> Получен трек: ${trackModel?.trackName}")
             if (trackModel != null) {
                 Log.d("AudioFragment", ">>> Получен трек: ${trackModel.trackName}. Вызываем makeUI")
                 makeUI(trackModel)
-                Log.d("AudioFragment", ">>> Вызываем viewModel.setTrack(...)")
-                    //  audioPlayerVM.prepareTrack(trackModel)
-                audioPlayerVM.setTrack(trackModel)
-            }
+              }
         }
 
         // Наблюдаем за состоянием плеера
         audioPlayerVM.statePlayer.observe(viewLifecycleOwner) { state ->
             // Обновляем UI на основе состояния плеера
-            Log.d("AudioFragment", ">>> Состояние плеера изменилось: ${state.playerState}")
+            Log.d("AudioFragment", ">>> Получено состояние: ${state.playerState}")
+            Log.d("AudioFragment", ">>> UI получил позицию: ${state.currentPositionMs} мс")
             // Кнопка активна, если состояние НЕ DEFAULT (т.е. PREPARED или PLAYING)
             binding.buttonPlayAP.isEnabled = state.playerState != PlayerState.STATE_DEFAULT
-
+            Log.d("AudioFragment", ">>> Кнопка активна? ${binding.buttonPlayAP.isEnabled}")
             Log.d("AudioFragment", "Кнопка Play: ${if (state.playerState != PlayerState.STATE_DEFAULT) "ACTIVE" else "INACTIVE"}")
             binding.buttonPlayAP.setImageResource(
                 if (state.playerState == PlayerState.STATE_PLAYING)
@@ -99,22 +101,16 @@ class AudioFragment : Fragment(), KoinComponent {
                 return@observe // Прерываем
             }
 
-  //          //Обновляем кнопку Play/Pause
-    //        val isPlaying = state.playerState == PlayerState.STATE_PLAYING
-  //          if (isPlaying) {
-  //              binding.buttonPlayAP.setImageResource(R.drawable.button_pause)
-   //         } else {
-   //             binding.buttonPlayAP.setImageResource(R.drawable.button_play_song)
-   //         }
-//
-   //         // Блокируем кнопку, если плеер не готов (DEFAULT)
-  //          binding.buttonPlayAP.isEnabled = state.playerState != PlayerState.STATE_DEFAULT
-
             //форматирование времени
+            val posMs = state.currentPositionMs
+            Log.d("AudioFragment", ">>> RAW POSITION (мс): $posMs")
+
+
             val safePosition = if (state.currentPositionMs < 0) 0 else state.currentPositionMs
             try {
                 val timeString = SimpleDateFormat("mm:ss", Locale.getDefault()).format(safePosition)
                 binding.timeAP.text = timeString
+                Log.d("AudioFragment", ">>> UI отрисовал время: $timeString")
             } catch (e: Exception) {
                 binding.timeAP.text = "00:00"
             }
@@ -178,7 +174,6 @@ class AudioFragment : Fragment(), KoinComponent {
 
         //Обложка -   замена URL - картинки 100х100 на 512х512
         val coverUrl = track.artworkUrl100?.replaceAfterLast('/', "512x512bb.jpg")
-        Log.d("AudioFragment", "Обложка......")
         loadCoverImageGlideAP(binding.imageTrackAP, coverUrl)
     }
 
@@ -233,6 +228,7 @@ class AudioFragment : Fragment(), KoinComponent {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        Log.d("AudioFragment", ">>> Фрагмент уничтожен!")
         _binding = null
     }
 

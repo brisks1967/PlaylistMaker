@@ -40,7 +40,8 @@ class SearchFragment : Fragment(), KoinComponent {
     private lateinit var searchDebouncer: SearchDebouncer
     private val viewModel: SearchViewModel by viewModel()  // ViewModel для поиска
     private val audioPlayerVM: AudioPlayerViewModel by viewModel() // ViewModel для плеера
-        //  private val currentTrackRepo: CurrentTrackRepository by inject()
+
+    private val currentTrackRepo: CurrentTrackRepository by inject()
 
 
     override fun onCreateView(
@@ -240,14 +241,9 @@ class SearchFragment : Fragment(), KoinComponent {
         }
         processingClick = true
 
-//  Сообщаем ViewModel о клике (чтобы сохранить трек в историю и передать в плеер)
-//        currentTrackRepo.setCurrentTrack(track)  // Сохраняем Трек в  хранилище
-
-        //  Запускаем подготовку плеера ДО перехода
-        Log.d("SearchFragment", ">>> Вызов setTrack. ID ViewModel: ${System.identityHashCode(audioPlayerVM)}")
-
-        audioPlayerVM.setTrack(track)
-        //  Переходим в AudioFragment
+// Сохраняем Трек в  хранилище
+        currentTrackRepo.setCurrentTrack(track)
+   //  Переходим в AudioFragment
         findNavController().navigate(R.id.action_search_to_audio)
 
 
