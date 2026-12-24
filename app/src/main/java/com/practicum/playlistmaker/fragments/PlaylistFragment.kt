@@ -14,7 +14,6 @@ class PlaylistFragment : Fragment() {
     companion object {
        fun newInstance() = PlaylistFragment().apply {
             arguments = Bundle().apply {
-
             }
         }
     }

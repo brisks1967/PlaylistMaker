@@ -11,7 +11,6 @@ import android.util.Log
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.practicum.playlistmaker.databinding.ActivitySearchBinding
@@ -38,6 +37,7 @@ private val viewModel: SearchViewModel by lazy { getKoin().get() }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySearchBinding.inflate(layoutInflater)
+
         setContentView(binding.root)
         searchDebouncer=SearchDebouncer()
 
@@ -230,20 +230,6 @@ private val viewModel: SearchViewModel by lazy { getKoin().get() }
         }
         processingClick = true
 
-        viewModel.onTrackClicked(track)
-
-        // Отправляем поля трека в AudioPlayer
-        val intent = Intent(this@SearchActivity, AudioPlayer::class.java).apply {
-           flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
-        intent.putExtra("track", track)
-
-        try {
-            startActivity(intent)
-        } catch (e: Exception) {
-            Log.e("SearchActivity", "Error starting AudioPlayer", e)
-            Toast.makeText(this, "Не удалось открыть плеер", Toast.LENGTH_SHORT).show()
-        }
 
         // Обработка задержки клика по треку
         Handler(Looper.getMainLooper()).postDelayed({

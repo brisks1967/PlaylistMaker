@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.practicum.playlistmaker">
 
     <uses-permission android:name="android.permission.INTERNET"/>
 
@@ -20,6 +22,7 @@
 
         <activity
             android:name=".presentation.activity.MainActivity"
+            android:windowSoftInputMode="adjustPan"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -29,35 +32,6 @@
         </activity>
 
 
-
-        <activity
-            android:name=".presentation.activity.SearchActivity"
-            android:exported="false"
-            android:label="Поиск">
-
-        </activity>
-
-        <activity
-            android:name=".presentation.activity.LibActivity"
-            android:exported="false"
-            android:label="Медиатека">
-
-        </activity>
-
-
-        <activity
-            android:name=".presentation.activity.SettingsActivity"
-            android:exported="false"
-            android:label="Настройки">
-
-        </activity>
-
-        <activity
-            android:name=".presentation.activity.AudioPlayer"
-            android:exported="false"
-            android:label="Аудио Плеер"
-            android:configChanges="orientation|screenSize">
-        </activity>
 
 
     </application>
