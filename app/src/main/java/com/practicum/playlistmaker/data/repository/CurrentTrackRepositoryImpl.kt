@@ -1,5 +1,6 @@
-package com.practicum.playlistmaker.domain
+package com.practicum.playlistmaker.data.repository
 
+import com.practicum.playlistmaker.domain.api.CurrentTrackRepository
 import com.practicum.playlistmaker.domain.models.Track
 
 class CurrentTrackRepositoryImpl : CurrentTrackRepository {

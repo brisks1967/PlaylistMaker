@@ -49,4 +49,8 @@ class MediaPlayerImpl  : InterfacePlayer {
         return mediaPlayer.currentPosition.toLong()
     }
 
+    override fun seekTo(positionMs: Long) {
+        mediaPlayer.seekTo(positionMs.toInt())
+    }
+
 }

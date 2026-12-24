@@ -1,6 +1,5 @@
 package com.practicum.playlistmaker.domain.api
 
-import com.practicum.playlistmaker.data.network.MediaPlayerImpl
 
 interface InterfacePlayer {
     fun prepare(url: String)
@@ -9,6 +8,8 @@ interface InterfacePlayer {
     fun getProgress(): Long // Текущее время в мс
     fun release()
     fun setPlayerCallback(callback: PlayerCallback?) // Для уведомлений
+
+    fun seekTo(positionMs: Long)
 }
 
 interface PlayerCallback {

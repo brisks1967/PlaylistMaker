@@ -10,21 +10,17 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.databinding.FragmentAudioBinding
-import com.practicum.playlistmaker.domain.CurrentTrackRepository
 import com.practicum.playlistmaker.domain.models.Track
 import com.practicum.playlistmaker.ui.ViewModel.AudioPlayerViewModel
 import com.practicum.playlistmaker.ui.ViewModel.PlayerState
 import org.koin.core.component.KoinComponent
 import java.util.Locale
 import kotlin.getValue
-import com.practicum.playlistmaker.ui.ViewModel.SearchViewModel
-import com.practicum.playlistmaker.ui.ViewModel.SharedViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.component.inject
 
@@ -33,12 +29,10 @@ class AudioFragment : Fragment(), KoinComponent {
     private var _binding: FragmentAudioBinding? = null
     private val binding get() = _binding!!
 
-    //  private val viewModel: AudioPlayerViewModel by lazy { getKoin().get() }
-    //  private val searchViewModel: SearchViewModel by lazy { getKoin().get() }
-
-    private val viewModel: AudioPlayerViewModel by viewModel()
-    private val searchViewModel: SearchViewModel by viewModel()
-    private val currentTrackRepo: CurrentTrackRepository by inject()
+    // audioPlayerVM - ViewModel  отслеживающая состояние экрана  Плеера
+    //currentTrackRepo - общая с SearchFragment область памяти , где хранится трек
+    // private val currentTrackRepo: CurrentTrackRepository by inject()
+    private val audioPlayerVM: AudioPlayerViewModel by viewModel()
 
 
     override fun onCreateView(
@@ -56,27 +50,26 @@ class AudioFragment : Fragment(), KoinComponent {
         super.onViewCreated(view, savedInstanceState)
 
         setupClickListeners()
+        val track = audioPlayerVM.getCurrentTrack()
 
 
-        val track = currentTrackRepo.getCurrentTrack()
 
         if (track != null) {
 
-            viewModel.setTrack(track)  // Передаем трек в логику плеера
+            audioPlayerVM.setTrack(track)  // Передаем трек в логику плеера
             makeUI(track)              // Обновляем UI плеера
         } else {
             Log.w("Fragment", "Трек не установлен")
         }
 
-
-        viewModel.trackData.observe(viewLifecycleOwner) { trackModel ->
+        // Подписка на изменения состояния trackData, будет использоваться для изменения UI
+        audioPlayerVM.trackData.observe(viewLifecycleOwner) { trackModel ->
             if (trackModel != null) {
                 makeUI(trackModel)
             }
         }
-
-        viewModel.statePlayer.observe(viewLifecycleOwner) { state ->
-
+        // Подписка на изменения состояния ПЛЕЕРА
+        audioPlayerVM.statePlayer.observe(viewLifecycleOwner) { state ->
 
             //Обработка ОШИБКИ
             if (state.playerState == PlayerState.STATE_ERROR) {
@@ -106,9 +99,7 @@ class AudioFragment : Fragment(), KoinComponent {
             } catch (e: Exception) {
                 binding.timeAP.text = "00:00"
             }
-
         }
-
     }
 
 
@@ -121,7 +112,7 @@ class AudioFragment : Fragment(), KoinComponent {
         }
         binding.buttonPlayAP.setOnClickListener {
             Log.d("Player", "Клик по кнопке Play — ДО вызова playbackControl()")
-            viewModel.playbackControl()
+            audioPlayerVM.playbackControl()
             Log.d("Player", "Нажата кнопка Play!")
         }
         binding.buttonFavouritesAP.setOnClickListener {
@@ -155,7 +146,7 @@ class AudioFragment : Fragment(), KoinComponent {
         // обрабатываем Год релиза - нужен год, а не вся дата
         binding.yearTextAP.text = ""
         binding.yearTextAP.visibility = View.GONE
-        val year = track.releaseDate?.substring(0, 4)
+        val year = track.releaseDate?.take(4)
         if (!year.isNullOrBlank()) {
             binding.yearTextAP.text = year
             binding.yearTextAP.visibility = View.VISIBLE
@@ -189,12 +180,12 @@ class AudioFragment : Fragment(), KoinComponent {
     override fun onPause() {
         super.onPause()
 
-        viewModel.pauseOnScreenHide()
+        audioPlayerVM.pauseOnScreenHide()
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
         super.onViewStateRestored(savedInstanceState)
-        viewModel.statePlayer.value?.let { state ->
+        audioPlayerVM.statePlayer.value?.let { state ->
             binding.buttonPlayAP.isEnabled = state.playerState != PlayerState.STATE_DEFAULT
             binding.buttonPlayAP.setImageResource(
                 if (state.playerState == PlayerState.STATE_PLAYING)
@@ -208,7 +199,7 @@ class AudioFragment : Fragment(), KoinComponent {
     override fun onResume() {
         super.onResume()
 
-        val state = viewModel.statePlayer.value ?: return
+        val state = audioPlayerVM.statePlayer.value ?: return
 
         binding.buttonPlayAP.isEnabled = state.playerState != PlayerState.STATE_DEFAULT
         binding.buttonPlayAP.setImageResource(

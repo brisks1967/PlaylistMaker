@@ -13,7 +13,6 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.practicum.playlistmaker.databinding.FragmentSearchBinding
@@ -25,7 +24,7 @@ import com.practicum.playlistmaker.ui.ViewModel.SearchViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.component.KoinComponent
 import com.practicum.playlistmaker.R
-import com.practicum.playlistmaker.domain.CurrentTrackRepository
+import com.practicum.playlistmaker.ui.ViewModel.AudioPlayerViewModel
 import org.koin.core.component.inject
 
 class SearchFragment : Fragment(), KoinComponent {
@@ -37,8 +36,12 @@ class SearchFragment : Fragment(), KoinComponent {
     private val trackadapter = TrackAdapter { clickedTrack -> handleItemClick(clickedTrack) }
 
     private lateinit var searchDebouncer: SearchDebouncer
-    private val viewModel: SearchViewModel by viewModel()
-    private val currentTrackRepo: CurrentTrackRepository by inject()
+
+    // viewModel - ViewModel  отслеживающая состояние экрана  Поиска
+    //currentTrackRepo - общая с AudioFragment область памяти , где хранится трек
+    // private val currentTrackRepo: CurrentTrackRepository by inject()
+    private val viewModel: SearchViewModel by viewModel()  // ViewModel для поиска
+    private val audioPlayerVM: AudioPlayerViewModel by viewModel() // ViewModel для плеера
 
 
     override fun onCreateView(
@@ -239,7 +242,8 @@ class SearchFragment : Fragment(), KoinComponent {
         processingClick = true
 
 //  Сообщаем ViewModel о клике (чтобы сохранить трек в историю и передать в плеер)
-        currentTrackRepo.setCurrentTrack(track)  // Сохраняем Трек в  хранилище
+
+        audioPlayerVM.onTrackSelected(track)// Сохраняем Трек в  хранилище
         viewModel.onTrackClicked(track)
 
         findNavController().navigate(R.id.action_search_to_audio)
@@ -278,5 +282,6 @@ class SearchFragment : Fragment(), KoinComponent {
         fun cancel() {
             handler.removeCallbacks(findRunnable)
         }
+
     }
 }
