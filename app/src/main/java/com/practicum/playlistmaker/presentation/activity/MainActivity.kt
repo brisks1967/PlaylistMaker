@@ -1,20 +1,18 @@
 package com.practicum.playlistmaker.presentation.activity
 
 
+
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import androidx.navigation.NavController
-import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
 import com.practicum.playlistmaker.R
 import androidx.navigation.ui.setupWithNavController
-import androidx.savedstate.SavedState
 import com.practicum.playlistmaker.databinding.ActivityMainBinding
-import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
-import com.google.android.material.bottomnavigation.BottomNavigationView
+
 
 class MainActivity : AppCompatActivity() {
 
@@ -24,8 +22,11 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+             updateStatusBarIcons()
+
         _binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -50,5 +51,14 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         _binding = null
+    }
+
+    // Метод для настройки цвета иконок статус-бара
+    private fun updateStatusBarIcons() {
+        val isDarkMode = AppCompatDelegate.getDefaultNightMode() == AppCompatDelegate.MODE_NIGHT_YES
+        window.decorView.systemUiVisibility = when (isDarkMode) {
+            true -> 0 // Только флаг для светлых иконок
+            false -> 0 // Убираем все флаги, связанные с цветом иконок
+        }
     }
 }
