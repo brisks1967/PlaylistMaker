@@ -1,5 +1,6 @@
 package com.practicum.playlistmaker.ui.ViewModel
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -28,6 +29,10 @@ class SearchViewModel(
     private val uiState1 =
         MutableLiveData<SearchUiState>(SearchUiState(mode = SearchMode.HISTORY)) // общее состояние UI Search-активити
     val uiState: LiveData<SearchUiState> = uiState1
+
+    //трек на который кликнули и который мы будем проигрывать
+    private val _selectedTrack = MutableLiveData<Track?>()
+    val selectedTrack: LiveData<Track?> = _selectedTrack
 
     fun search(query: String) {
         currentQuery.value = query
@@ -109,6 +114,14 @@ class SearchViewModel(
     }
 
     fun onTrackClicked(track: Track) {
+        Log.d("SearchVM", "=== TRACK CLICKED ===")
+        Log.d("SearchVM", "Track name: ${track.trackName}, ID: ${track.trackId}")
+        Log.d("SearchVM", "Other fields: artist=${track.artistName}, duration=${track.trackTimeMillis}")
+        //трек на который кликнули и который мы будем проигрывать  - присвоение данных
+        _selectedTrack.value = track
+
+        Log.d("SearchVM", "Selected track SET successfully. Current value: ${_selectedTrack.value?.trackName ?: "NULL"}")
+
         viewModelScope.launch(Dispatchers.IO) {
             playTrackInteractor.workTrack(track)
             withContext(Dispatchers.Main) {

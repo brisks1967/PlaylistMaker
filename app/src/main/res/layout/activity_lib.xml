@@ -42,21 +42,17 @@
             <com.google.android.material.tabs.TabLayout
                 style="@style/Widget.TabLayoutCustom"
                 android:id="@+id/tabLayoutLib"
-                app:tabTextAppearance="@style/TextAppearance.TabFragment"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
 
                 app:tabMode="fixed"
-                app:tabTextColor="@color/tab_color_text"
-
                 app:tabGravity="center"
                 app:tabIndicatorFullWidth="true"
                 app:tabIndicatorHeight="2dp"
-                app:tabIndicatorColor="@color/tab_color_text"
+
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/containerSearchBack2"
-
                 />
 
             <androidx.viewpager2.widget.ViewPager2
@@ -68,7 +64,5 @@
                 app:layout_constraintTop_toBottomOf="@id/tabLayoutLib"
                 app:layout_constraintBottom_toBottomOf="parent"
                 />
-
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>

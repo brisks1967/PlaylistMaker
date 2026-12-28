@@ -1,49 +1,64 @@
 package com.practicum.playlistmaker.presentation.activity
 
-import android.content.Intent
+
+
 import android.os.Bundle
-import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.navigation.fragment.NavHostFragment
+import com.practicum.playlistmaker.R
+import androidx.navigation.ui.setupWithNavController
 import com.practicum.playlistmaker.databinding.ActivityMainBinding
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var binding: ActivityMainBinding
+    private var _binding: ActivityMainBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityMainBinding.inflate(layoutInflater)
+
+             updateStatusBarIcons()
+
+        _binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Запуск Activity  - Search  - МЕТОД 1
-    //    val screenSearch = findViewById<Button>(R.id.search)
-        val screenSearch = binding.search
-        val screenSearchClickListener: View.OnClickListener = object : View.OnClickListener {
-            override fun onClick(v: View?) {
-                val intent = Intent(this@MainActivity, SearchActivity::class.java)
-                // Запускаем новую Activity Search
-                startActivity(intent)
-            }
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.updatePadding(
+                top = systemBars.top,
+                bottom = systemBars.bottom
+            )
+            insets
         }
 
-        screenSearch.setOnClickListener(screenSearchClickListener)
+        val navHostFragment = supportFragmentManager.findFragmentById(R.id.container_view) as NavHostFragment
+        val navController = navHostFragment.navController
 
-// Запуск Activity  - Library - Lib  - МЕТОД 2
-        // val screenLibrary = findViewById<Button>(R.id.lib)
-        val screenLibrary = binding.lib
-        screenLibrary.setOnClickListener {
-            val intent = Intent(this@MainActivity, LibActivity::class.java)
-            // Запускаем новую Activity Library - Lib
-            startActivity(intent)
+
+       binding.bottomNavigationView.setupWithNavController(navController)
+
+        binding.bottomNavigationView.setOnItemReselectedListener { item ->
+            navController.popBackStack(item.itemId, false)
         }
+    }
 
-// Запуск Activity  - Settings  - МЕТОД 2
-        // val screenSettings = findViewById<Button>(R.id.settings)
-        val screenSettings = binding.settings
-        screenSettings.setOnClickListener {
-            val intent = Intent(this@MainActivity, SettingsActivity::class.java)
-            // Запускаем новую Activity Settings
-            startActivity(intent)
+    override fun onDestroy() {
+        super.onDestroy()
+        _binding = null
+    }
+
+    // Метод для настройки цвета иконок статус-бара
+    private fun updateStatusBarIcons() {
+        val isDarkMode = AppCompatDelegate.getDefaultNightMode() == AppCompatDelegate.MODE_NIGHT_YES
+        window.decorView.systemUiVisibility = when (isDarkMode) {
+            true -> 0 // Только флаг для светлых иконок
+            false -> 0 // Убираем все флаги, связанные с цветом иконок
         }
     }
 }

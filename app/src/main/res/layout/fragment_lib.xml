@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:context="com.practicum.playlistmaker.fragments.LibFragment"
+
+    android:id="@+id/mainLib"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/backgroundLib"
+    >
+
+    <LinearLayout
+        android:id="@+id/containerSearchBack2"
+        style="@style/linearLayoutLib2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:gravity="center_vertical"
+        >
+
+        <TextView
+            android:id="@+id/actLibTextTOP"
+            style="@style/textLibTop"
+            android:fontFamily="@font/ys_text_medium"
+            android:fontWeight="@dimen/fontWeight"
+            android:text="@string/libText"
+            android:textAllCaps="false"
+            android:textColor="@color/iconlibTop"
+            android:textSize="@dimen/fontSet2" />
+    </LinearLayout>
+
+    <com.google.android.material.tabs.TabLayout
+        style="@style/Widget.TabLayoutCustom"
+        android:id="@+id/tabLayoutLib"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+
+        app:tabMode="fixed"
+        app:tabGravity="center"
+        app:tabIndicatorFullWidth="true"
+        app:tabIndicatorHeight="2dp"
+
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/containerSearchBack2"
+        />
+
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPagerLib"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tabLayoutLib"
+        app:layout_constraintBottom_toBottomOf="parent"
+        />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

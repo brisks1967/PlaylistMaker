@@ -20,7 +20,8 @@ class SettingsActivity : AppCompatActivity(), KoinComponent  {
 
     override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
-        binding = ActivitySettingsBinding.inflate(layoutInflater)
+            binding = ActivitySettingsBinding
+            .inflate(layoutInflater)
             setContentView(binding.root)
         val themeSwitcher = binding.themeSwitch
 
